@@ -8,27 +8,28 @@
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;overflow-x:hidden!important;touch-action:pan-y}body{background:#f6f8fc;color:#0f2040;padding-bottom:105px}img{max-width:100%}
-.top-fixe{position:sticky;top:0;z-index:45;background:#fff;padding:14px 20px 10px;box-shadow:0 2px 12px rgba(15,32,64,.06)}
+html,body{width:100%;overflow-x:hidden!important;touch-action:pan-y}body{background:#e7eef7;color:#0f2040;padding-bottom:105px}img{max-width:100%}
+.top-fixe{position:fixed;top:0;left:0;right:0;z-index:45;background:#f2f7fd;padding:14px 20px 10px;box-shadow:0 2px 12px rgba(15,32,64,.08)}
 .logo-row{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:24px;font-weight:900;letter-spacing:.5px;color:#0f2040}.logo .eclair{background:#2563eb;color:#facc15;border-radius:8px;padding:1px 7px;font-style:italic}
-.logo .tech{color:#2563eb}.cloche{font-size:22px;position:relative}.cloche:after{content:'';position:absolute;top:0;right:0;width:9px;height:9px;background:#2563eb;border-radius:50%}
+.logo{font-size:24px;font-weight:900;color:#0f2040}.logo .eclair{background:#2563eb;color:#facc15;border-radius:8px;padding:1px 7px;font-style:italic}
+.logo .tech{color:#2563eb}.cloche{font-size:22px;position:relative;cursor:pointer}
+#pointNotif{display:none;position:absolute;top:0;right:0;width:11px;height:11px;background:#2563eb;border:2px solid #fff;border-radius:50%}
 .titre{font-size:21px;font-weight:800;line-height:1.25;margin-top:14px}.titre span{color:#2563eb}
 .badge{display:inline-block;background:#eff6ff;color:#2563eb;padding:5px 12px;border-radius:100px;font-weight:800;font-size:11px;margin-top:8px}
 #enligne-box{padding:11px 14px;background:#eff6ff;color:#0f2040;border-radius:14px;margin-top:12px;cursor:pointer;font-size:13px}
 .search-wrap{margin:14px 20px 0;display:flex;gap:8px;align-items:stretch}
-.search-pill{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:100px;padding:4px 8px;display:flex;align-items:center;gap:6px;min-width:0}
+.search-pill{flex:1;background:#fff;border:1px solid #dbe4f0;border-radius:100px;padding:4px 8px;display:flex;align-items:center;gap:6px;min-width:0}
 .search-pill input{flex:1;border:none;outline:none;padding:9px 2px;font-size:13px;color:#111;min-width:0;background:none}
 .filtre-btn{background:#2563eb;color:#fff;border:none;width:48px;border-radius:14px;font-size:19px;flex-shrink:0}
-.quartier-row{margin:10px 20px 0}.quartier-row select{width:100%;padding:11px;border-radius:100px;border:1px solid #e2e8f0;background:#fff;font-size:13px;color:#0f2040}
-.stats{display:flex;gap:8px;margin:12px 20px 0}.stat{flex:1;background:#fff;border-radius:14px;padding:10px;text-align:center;border:1px solid #e2e8f0}
+.quartier-row{margin:10px 20px 0}.quartier-row select{width:100%;padding:11px;border-radius:100px;border:1px solid #dbe4f0;background:#fff;font-size:13px;color:#0f2040}
+.stats{display:flex;gap:8px;margin:12px 20px 0}.stat{flex:1;background:#fff;border-radius:14px;padding:10px;text-align:center;border:1px solid #dbe4f0}
 .stat b{font-size:16px;color:#2563eb;display:block}.stat span{font-size:11px;color:#64748b}
 .cats{display:flex;gap:14px;overflow-x:auto;padding:16px 20px 8px}
 .cats button{background:none;border:none;color:#0f2040;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
 .cats .rond{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;background:#eff6ff;border:2px solid transparent}
 .cats button.active{font-weight:800;color:#2563eb}.cats button.active .rond{border-color:#2563eb;background:#dbeafe}
 .grid{padding:10px 20px;display:grid;gap:14px}
-.card{background:#fff;border-radius:18px;padding:14px;border:1px solid #e8edf5;box-shadow:0 3px 14px rgba(15,32,64,.06);position:relative}
+.card{background:#fff;border-radius:18px;padding:14px;border:1px solid #dbe4f0;box-shadow:0 3px 14px rgba(15,32,64,.06);position:relative}
 .card.premium{border:2px solid #facc15}
 .premium-tag{background:#fef3c7;color:#92400e;font-size:10px;font-weight:800;padding:3px 9px;border-radius:100px;vertical-align:middle}
 .card-main{display:flex;gap:13px}
@@ -40,7 +41,7 @@ html,body{width:100%;overflow-x:hidden!important;touch-action:pan-y}body{backgro
 .price{font-size:12px;color:#0f2040;font-weight:700;flex:1;min-width:0}
 .btn{padding:11px 14px;border-radius:11px;border:none;font-weight:800;font-size:12px;text-decoration:none;text-align:center;cursor:pointer}
 .call{background:#2563eb;color:#fff}.wa{background:#fff;color:#2563eb;border:1.5px solid #2563eb}.want{background:#eff6ff;color:#2563eb;width:100%;margin-top:9px}
-.del{background:none;border:none;color:#dc2626;font-size:11px;margin-top:8px;font-weight:800;cursor:pointer}
+.del{background:none;border:none;color:#dc2626;font-size:11px;font-weight:800;cursor:pointer;padding:6px 0}
 .add-btn{position:fixed;bottom:92px;right:16px;background:#2563eb;color:#fff;border:none;padding:14px 17px;border-radius:100px;font-weight:800;z-index:30;box-shadow:0 6px 18px rgba(37,99,235,.4)}
 .modal{display:none;position:fixed;inset:0;background:rgba(15,32,64,.75);z-index:50;padding:18px;overflow-y:auto}
 .box{background:#fff;color:#111;border-radius:26px;padding:22px;max-width:430px;margin:15px auto}.box p{font-size:13px;color:#64748b;margin:6px 0 10px}
@@ -49,11 +50,11 @@ html,body{width:100%;overflow-x:hidden!important;touch-action:pan-y}body{backgro
 .save{width:100%;background:#2563eb;color:#fff;border:none;padding:14px;border-radius:14px;font-weight:800;margin-top:16px}
 .close{width:100%;background:#f1f5f9;border:none;padding:11px;border-radius:14px;margin-top:8px}
 .pay-box{background:#eff6ff;border:1px solid #60a5fa;border-radius:14px;padding:12px;font-size:13px;margin-top:12px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;border-top:1px solid #e8edf5;z-index:20}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;border-top:1px solid #dbe4f0;z-index:20}
 .bottom span{font-size:11px;text-align:center;color:#64748b;cursor:pointer;padding:5px 12px;border-radius:14px}.bottom b{display:block;font-size:20px}
 .bottom span.actif{background:#eff6ff;color:#2563eb;font-weight:800}
 #alerteAbo{display:none;margin:12px 20px 0;background:#fef2f2;border:1px solid #f87171;color:#7f1d1d;border-radius:14px;padding:12px;font-size:13px;font-weight:700}
-.prem-card{margin:14px 20px 0;background:#fff;border:1px solid #e8edf5;border-radius:18px;padding:14px;box-shadow:0 3px 14px rgba(15,32,64,.06)}
+.prem-card{margin:14px 20px 0;background:#fff;border:1px solid #dbe4f0;border-radius:18px;padding:14px;box-shadow:0 3px 14px rgba(15,32,64,.06)}
 </style>
 </head>
 <body>
@@ -61,7 +62,7 @@ html,body{width:100%;overflow-x:hidden!important;touch-action:pan-y}body{backgro
 
 <div id="ecranBloque" style="display:none;position:fixed;inset:0;background:#fff;color:#0f2040;z-index:500;padding:25px;overflow-y:auto;text-align:center">
 <h1 style="font-size:55px;margin-top:40px">🔒</h1><h2>Ton abonnement est terminé</h2>
-<p style="color:#64748b;margin:12px 0">Tes 2 mois gratuits et tes 5 jours de délai sont finis. Ton profil est caché. Paie <b>1000 FCFA</b> pour le remettre pendant 1 mois.</p>
+<p style="color:#64748b;margin:12px 0">Tes 2 mois gratuits et tes 5 jours de délai sont finis. Ton profil est retiré. Paie <b>1000 FCFA</b> pour le remettre pendant 1 mois.</p>
 <button onclick="payerPremium('MTN')" style="background:#ffcc00;color:#000;padding:14px;width:100%;border-radius:12px;border:0;font-weight:bold;margin-bottom:10px">Payer avec MTN MoMo</button>
 <button onclick="payerPremium('Orange')" style="background:#ff6600;color:#fff;padding:14px;width:100%;border-radius:12px;border:0;font-weight:bold">Payer avec Orange Money</button>
 <p id="msgPaiement2" style="font-size:13px;color:#16a34a;margin-top:8px"></p>
@@ -72,28 +73,30 @@ html,body{width:100%;overflow-x:hidden!important;touch-action:pan-y}body{backgro
 <p id="aboMsg" style="color:#dc2626;font-weight:800;margin-top:10px"></p></div>
 
 <div class="top-fixe">
-<div class="logo-row"><div class="logo"><span class="eclair">⚡</span> TRA-<span class="tech">TECH</span></div><span class="cloche">🔔</span></div>
+<div class="logo-row"><div class="logo"><span class="eclair">⚡</span> TRA-<span class="tech">TECH</span></div><span class="cloche" onclick="ouvrirCloche()">🔔<span id="pointNotif"></span></span></div>
 <div class="titre">Le meilleur travailleur<br><span>à Douala, en 1 minute</span></div>
 <span class="badge">✅ 100% Vérifié • 🇨🇲 Douala • V10</span>
-<div id="enligne-box" onclick="voirEnLigne()"><b>En ligne : <span id="nombre-en-ligne">0</span> 👁️ Voir</b><div>🟢 Evrard-Fondateur : en ligne</div><div id="liste-en-ligne" style="display:none;margin-top:8px;max-height:130px;overflow-y:auto"></div></div>
+<div id="enligne-box" onclick="voirEnLigne()"><b>En ligne : <span id="nombre-en-ligne">0</span> 👁️ Voir</b><div id="liste-en-ligne" style="display:none;margin-top:8px;max-height:130px;overflow-y:auto"></div></div>
 </div>
 <div style="text-align:right;margin:8px 20px 0"><span onclick="ouvrirPatron()" style="font-size:11px;color:#94a3b8;cursor:pointer">👑 Patron</span></div>
-<div class="modal" id="modalPatron"><div class="box"><h2>👑 Page Patron</h2><p>Vérifie d'abord dans tes SMS MoMo que les 1000 FCFA sont arrivés, puis valide.</p><div id="listeDemandes"></div><button class="close" onclick="fermer('modalPatron')">Fermer</button></div></div>
+<div class="modal" id="modalPatron"><div class="box"><h2>👑 Page Patron</h2><p>Vérifie d'abord dans tes SMS MoMo que les 1000 FCFA sont arrivés, puis valide.</p><div id="listeDemandes"></div><h3 style="margin-top:18px">🙈 Profils cachés (abonnement fini)</h3><div id="listeCaches"></div><button class="close" onclick="fermer('modalPatron')">Fermer</button></div></div>
+<div class="modal" id="modalRappel"><div class="box" style="text-align:center"><h2>🔔 Rappel abonnement</h2><p id="texteRappel" style="font-size:15px;color:#0f2040"></p>
+<button onclick="payerPremium('MTN')" style="background:#ffcc00;color:#000;padding:13px;width:100%;border-radius:12px;border:0;font-weight:bold;margin-bottom:8px">Payer avec MTN MoMo</button>
+<button onclick="payerPremium('Orange')" style="background:#ff6600;color:#fff;padding:13px;width:100%;border-radius:12px;border:0;font-weight:bold">Payer avec Orange Money</button>
+<p id="msgPaiement3" style="font-size:13px;color:#16a34a;margin-top:8px"></p>
+<button class="close" onclick="fermer('modalRappel')">Fermer</button></div></div>
 <div id="alerteAbo"></div>
 
 <div class="search-wrap"><div class="search-pill">🔍 <input id="search" placeholder="Rechercher un métier, un quartier..."></div><button class="filtre-btn" onclick="document.getElementById('quartierFiltre').focus()">🎚️</button></div>
 <div class="quartier-row"><select id="quartierFiltre"></select></div>
 <div class="cats" id="cats"></div>
-
 <div class="stats"><div class="stat"><b id="total">0</b><span>Travailleurs</span></div><div class="stat"><b id="totalPrem">0</b><span>👑 Premium</span></div><div class="stat"><b>4.9 ★</b><span>Note moyenne</span></div></div>
-
 <div class="prem-card"><h3>⭐ Passe Premium - 1000 FCFA</h3><p style="font-size:13px;color:#64748b;margin:6px 0">Clique sur ton réseau, le code va s'afficher dans Appel, tu appuies juste sur Appeler.</p>
 <button onclick="payerPremium('MTN')" style="background:#ffcc00;color:#000;padding:12px;width:100%;border-radius:10px;border:0;font-weight:bold;margin-bottom:8px">Payer avec MTN MoMo</button>
 <button onclick="payerPremium('Orange')" style="background:#ff6600;color:#fff;padding:12px;width:100%;border-radius:10px;border:0;font-weight:bold">Payer avec Orange Money</button>
 <p id="msgPaiement" style="font-size:13px;color:#16a34a;margin-top:8px"></p></div>
-
 <div class="grid" id="list"><p style="text-align:center;padding:20px;color:#64748b">Chargement des travailleurs...</p></div>
-<button class="add-btn" onclick="document.getElementById('modalAdd').style.display='block'">+ Ajouter Travailleur</button>
+<button class="add-btn" onclick="if(!bloquerSiExpire())document.getElementById('modalAdd').style.display='block'">+ Ajouter Travailleur</button>
 
 <div class="modal" id="modalAdd"><div class="box"><h2>➕ Ajouter un travailleur</h2><p>🎁 2 mois gratuits, ensuite 1000 FCFA par mois. Ton numéro WhatsApp est ton identifiant : un seul profil par numéro.</p>
 <label>📷 Ta photo (comme sur l'affiche)</label><input id="f-photo" type="file" accept="image/*">
@@ -125,7 +128,8 @@ const QUARTIERS=["Akwa","Bonanjo","Bali","Bonapriso","Deïdo","Bonabéri","New B
 const CODE_PATRON="1982",JOUR=86400000,DELAI=5*JOUR;
 firebase.initializeApp({databaseURL:"https://tra-tech-49092-default-rtdb.firebaseio.com"});
 const db=firebase.database();
-function payerPremium(o){let m="Ouverture de l'appel "+o+"... Appuie sur Appeler.";document.getElementById("msgPaiement").innerText=m;document.getElementById("msgPaiement2").innerText=m;window.location.href="tel:%23150*1*1*692831581%23";}
+function monIdForum(){let id=localStorage.getItem('tratech_device_id');if(!id){id='tel_'+Date.now()+'_'+Math.floor(Math.random()*100000);localStorage.setItem('tratech_device_id',id);}return id;}
+function payerPremium(o){let m="Ouverture de l'appel "+o+"... Appuie sur Appeler.";document.getElementById("msgPaiement").innerText=m;document.getElementById("msgPaiement2").innerText=m;let mp3=document.getElementById("msgPaiement3");if(mp3)mp3.innerText=m;window.location.href="tel:%23150*1*1*692831581%23";}
 let travailleurs=[],cat="Tous",onlyFav=false,currentPremTel=null,currentWantTel=null,currentDelTel=null;
 let favoris=JSON.parse(localStorage.getItem('tratech_favoris')||'[]');
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -139,15 +143,39 @@ function buildCats(){
   return '<button class="'+(cat===m?'active':'')+'" onclick="cat=\''+m.replace(/'/g,"\\'")+'\';afficher()"><span class="rond" style="background:'+COULEURS[i%COULEURS.length]+'">'+(m==="Tous"?"🏠":(EMOJI[m]||'👷'))+'</span>'+m+'</button>';
  }).join('');
 }
+let estBloque=false,rappelAboActif=false,texteRappelAbo='';
 function verifierMonAbo(){
  let monTel=localStorage.getItem('tratech_mon_tel'),moi=travailleurs.find(t=>t.tel===monTel);
  let alerte=document.getElementById('alerteAbo');alerte.style.display='none';
  document.getElementById('ecranBloque').style.display='none';
+ estBloque=false;rappelAboActif=false;
  if(!moi)return;
  let reste=moi.payeJusqua-Date.now();
- if(reste<=-DELAI){document.getElementById('ecranBloque').style.display='block';}
- else if(reste<=0){alerte.style.display='block';alerte.innerHTML='⚠️ Ton abonnement de 1000 FCFA est à payer ! Il te reste '+Math.ceil((reste+DELAI)/JOUR)+' jour(s), sinon ton profil sera supprimé et l\'application bloquée.';}
- else if(reste<=3*JOUR){alerte.style.display='block';alerte.innerHTML='⏰ Ton abonnement se termine dans '+Math.ceil(reste/JOUR)+' jour(s). Prépare tes 1000 FCFA.';}
+ let dateFin=new Date(moi.payeJusqua).toLocaleDateString('fr-FR');
+ if(reste<=-DELAI){
+  estBloque=true;rappelAboActif=true;
+  texteRappelAbo='🔒 Ton abonnement est terminé depuis le '+dateFin+'. Ton profil est retiré. Paie 1000 FCFA pour le remettre.';
+  document.getElementById('ecranBloque').style.display='block';
+ }else if(reste<=0){
+  rappelAboActif=true;
+  texteRappelAbo='⚠️ Ton abonnement est fini depuis le '+dateFin+'. Il te reste '+Math.ceil((reste+DELAI)/JOUR)+' jour(s) de délai pour payer 1000 FCFA, sinon ton profil sera retiré.';
+  alerte.style.display='block';alerte.innerHTML=texteRappelAbo;
+ }else if(reste<=5*JOUR){
+  rappelAboActif=true;
+  texteRappelAbo='⏰ Ton abonnement finit le '+dateFin+', dans '+Math.ceil(reste/JOUR)+' jour(s). Prépare tes 1000 FCFA pour ne pas être retiré.';
+  alerte.style.display='block';alerte.innerHTML=texteRappelAbo;
+ }
+ if(rappelAboActif)document.getElementById('pointNotif').style.display='block';
+}
+function ouvrirCloche(){
+ if(rappelAboActif){
+  document.getElementById('texteRappel').innerText=texteRappelAbo;
+  document.getElementById('modalRappel').style.display='block';
+ }else{ouvrirForum();}
+}
+function bloquerSiExpire(){
+ if(estBloque){document.getElementById('ecranBloque').style.display='block';return true;}
+ return false;
 }
 function afficher(){buildCats();verifierMonAbo();
  document.getElementById('btnFav').className=onlyFav?'actif':'';
@@ -174,8 +202,10 @@ function afficher(){buildCats();verifierMonAbo();
    <a class="btn wa" href="https://wa.me/${t.tel}?text=${encodeURIComponent('Bonjour '+t.nom+', je viens de Tra-tech, j’ai besoin d’un '+t.metier)}">💬 WhatsApp</a>
   </div>
   <button class="btn want" onclick="ouvrirWant('${t.tel}')">📩 Je veux ce travailleur</button>
-  ${!t.premium?`<button class="del" onclick="ouvrirPremium('${t.tel}')" style="color:#d97706">👑 Passer PREMIUM - 1000 FCFA</button>`:'<span style="font-size:11px;color:#d97706;font-weight:800">👑 En haut de liste</span>'}
-  <button class="del" onclick="ouvrirSuppression('${t.tel}')" style="float:right">❌ Supprimer</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+   ${!t.premium?`<button class="del" onclick="ouvrirPremium('${t.tel}')" style="color:#d97706">👑 Passer PREMIUM - 1000 FCFA</button>`:'<span style="font-size:11px;color:#d97706;font-weight:800">👑 En haut de liste</span>'}
+   <button class="del" onclick="ouvrirSuppression('${t.tel}')">❌ Supprimer</button>
+  </div>
  </div>`).join('')
  ||"<p style='text-align:center;padding:20px;color:#64748b'>"+(onlyFav?"Aucun favori. Clique sur le 🤍 d'un travailleur pour l'ajouter ici.":"Aucun travailleur. Clique sur + pour ajouter.")+"</p>";}
 db.ref('travailleurs').on('value',function(snap){let data=snap.val()||{};travailleurs=Object.values(data);afficher();});
@@ -225,16 +255,26 @@ function demanderValidation(){
 function ouvrirPatron(){
  let code=prompt("👑 Page Patron. Entre le CODE PATRON :");
  if(code!==CODE_PATRON){alert("❌ Mauvais code");return;}
- document.getElementById('modalPatron').style.display='block';chargerDemandes();
+ document.getElementById('modalPatron').style.display='block';chargerDemandes();chargerCaches();
 }
 function chargerDemandes(){
+ document.getElementById('listeDemandes').innerHTML='<p style="text-align:center;color:#64748b;margin-top:15px">Chargement des demandes...</p>';
  db.ref('demandesPaiement').on('value',function(snap){
   let data=snap.val()||{},liste=Object.values(data);
   document.getElementById('listeDemandes').innerHTML=liste.length?liste.map(d=>
    '<div style="background:#f1f5f9;border-radius:12px;padding:12px;margin-top:10px"><b>'+esc(d.nom)+'</b><br>📱 '+esc(d.tel)+'<br>🧾 Code: <b>'+esc(d.code)+'</b><br><span style="font-size:12px;color:#64748b">'+new Date(d.date).toLocaleString()+'</span><div style="display:flex;gap:8px;margin-top:10px"><button onclick="validerDemande(\''+d.tel+'\')" style="flex:1;background:#22c55e;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800">✅ Argent reçu, Valider</button><button onclick="refuserDemande(\''+d.tel+'\')" style="flex:1;background:#dc2626;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800">❌ Refuser</button></div></div>'
   ).join(''):'<p style="text-align:center;color:#64748b;margin-top:15px">Aucune demande de paiement pour le moment.</p>';
+ },function(err){
+  document.getElementById('listeDemandes').innerHTML='<p style="text-align:center;color:red;margin-top:15px">⚠️ Firebase refuse la lecture des demandes. Vérifie les règles.</p>';
  });
 }
+function chargerCaches(){
+ let caches=travailleurs.filter(t=>!estVisible(t));
+ document.getElementById('listeCaches').innerHTML=caches.length?caches.map(t=>
+  '<div style="background:#fef2f2;border-radius:12px;padding:12px;margin-top:10px"><b>'+esc(t.nom)+'</b> - '+esc(t.metier)+'<br>📱 '+esc(t.tel)+'<button onclick="remettreProfil(\''+t.tel+'\')" style="width:100%;background:#2563eb;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800;margin-top:10px">↩️ Remettre pour 1 mois</button></div>'
+ ).join(''):'<p style="text-align:center;color:#64748b;margin-top:10px">Aucun profil caché.</p>';
+}
+function remettreProfil(tel){validerDemande(tel);setTimeout(chargerCaches,800);}
 function validerDemande(tel){
  db.ref('travailleurs/'+tel).once('value',function(snap){
   let t=snap.val()||{},base=Math.max(Date.now(),t.payeJusqua||0),d=new Date(base);d.setMonth(d.getMonth()+1);
@@ -244,23 +284,33 @@ function validerDemande(tel){
  });
 }
 function refuserDemande(tel){if(confirm("Refuser cette demande ?"))db.ref('demandesPaiement/'+tel).remove();}
-function ouvrirSuppression(tel){currentDelTel=tel;let t=travailleurs.find(x=>x.tel===tel);document.getElementById('del-code').value="";document.getElementById('delMsg').innerText="";document.getElementById('delTexte').innerText="Tu veux supprimer "+t.nom+" ? Seul le patron peut le faire.";document.getElementById('modalDel').style.display='block';}
+function ouvrirSuppression(tel){currentDelTel=tel;let t=travailleurs.find(x=>x.tel===tel);document.getElementById('del-code').value="";document.getElementById('delMsg').innerText="";document.getElementById('delTexte').innerText="Tu veux supprimer "+t.nom+" ? Seul le patron peut le faire. C'est définitif, ses infos seront perdues.";document.getElementById('modalDel').style.display='block';}
 function confirmerSuppression(){if(document.getElementById('del-code').value.trim()!==CODE_PATRON){document.getElementById('delMsg').innerText="❌ Mauvais code !";return;}db.ref('travailleurs/'+currentDelTel).remove();fermer('modalDel');}
-function ouvrirPremium(tel){currentPremTel=tel;document.getElementById('p-nom').value=travailleurs.find(x=>x.tel===tel).nom;document.getElementById('modalPrem').style.display='block';}
+function ouvrirPremium(tel){if(bloquerSiExpire())return;currentPremTel=tel;document.getElementById('p-nom').value=travailleurs.find(x=>x.tel===tel).nom;document.getElementById('modalPrem').style.display='block';}
 function validerPremium(){if(document.getElementById('p-code').value.trim().length<6){document.getElementById('premMsg').innerText="⚠️ Mets le code de paiement reçu";return;}db.ref('travailleurs/'+currentPremTel).update({premium:true});fermer('modalPrem');}
-function ouvrirWant(tel){currentWantTel=tel;document.getElementById('modalWant').style.display='block';}
+function ouvrirWant(tel){if(bloquerSiExpire())return;currentWantTel=tel;document.getElementById('modalWant').style.display='block';}
 function envoyerCommande(){let client=document.getElementById('w-client').value.trim()||"Client Tra-tech",msg=document.getElementById('w-msg').value.trim()||"J'ai besoin de toi",t=travailleurs.find(x=>x.tel===currentWantTel);window.location.href="https://wa.me/"+t.tel+"?text="+encodeURIComponent("Bonjour "+t.nom+", je suis "+client+". Je viens de TRA-TECH. Je veux un "+t.metier+" à "+t.quartier+". "+msg);}
-function voirEnLigne(){let l=document.getElementById('liste-en-ligne');l.style.display=l.style.display==='none'?'block':'none';}
+function ajusterHaut(){document.body.style.paddingTop=(document.querySelector('.top-fixe').offsetHeight+8)+'px';}
+window.addEventListener('load',ajusterHaut);window.addEventListener('resize',ajusterHaut);setTimeout(ajusterHaut,300);
+function voirEnLigne(){let l=document.getElementById('liste-en-ligne');l.style.display=l.style.display==='none'?'block':'none';setTimeout(ajusterHaut,50);}
 function checkInternet(){document.getElementById('no-internet').style.display=navigator.onLine?'none':'block';}
 checkInternet();window.addEventListener('online',checkInternet);window.addEventListener('offline',checkInternet);
 document.getElementById('search').addEventListener('input',afficher);document.getElementById('quartierFiltre').addEventListener('change',afficher);
-try{var fbMoi=db.ref("en-ligne/Evrard-Fondateur");fbMoi.set("en ligne");fbMoi.onDisconnect().set("hors ligne");
-db.ref("en-ligne").on("value",function(snap){var data=snap.val()||{},noms=Object.keys(data);
-function statut(v){return typeof v==="string"?v:(v.statut||"en ligne");}
-var actifs=noms.filter(n=>statut(data[n])==="en ligne");
-document.getElementById("nombre-en-ligne").textContent=actifs.length;
-var autres=actifs.filter(n=>n!=="Evrard-Fondateur");
-document.getElementById("liste-en-ligne").innerHTML=autres.length?autres.map(n=>"<div>🟢 "+esc(n)+" : en ligne</div>").join(""):"<div>👤 Personne d'autre pour l'instant, que toi.</div>";});}catch(e){}
+try{
+ var monNomEnLigne=localStorage.getItem('tratech_nom')||'Visiteur';
+ var fbMoi=db.ref("en-ligne/"+monIdForum());
+ fbMoi.set({nom:monNomEnLigne,statut:"en ligne"});
+ fbMoi.onDisconnect().set({nom:monNomEnLigne,statut:"hors ligne"});
+ db.ref("en-ligne").on("value",function(snap){var data=snap.val()||{};
+  var actifs=Object.values(data).filter(function(v){return typeof v==="string"?v==="en ligne":v.statut==="en ligne";});
+  document.getElementById("nombre-en-ligne").textContent=actifs.length;
+  document.getElementById("liste-en-ligne").innerHTML=actifs.length?actifs.map(function(v){
+   var n=typeof v==="string"?"Visiteur":(v.nom||"Visiteur");
+   return "<div>🟢 "+esc(n)+(n.toLowerCase().includes("evrard")?" 👑 Fondateur":"")+" : en ligne</div>";
+  }).join(""):"<div>👤 Personne en ligne.</div>";
+  ajusterHaut();
+ });
+}catch(e){}
 </script>
 <div id="popupService" style="display:none;position:fixed;inset:0;background:rgba(15,32,64,.75);z-index:100;padding:18px;overflow-y:auto"><div style="background:#fff;color:#111;border-radius:20px;padding:20px;max-width:430px;margin:15px auto">
 <h3 style="text-align:center">🎧 Service Client TRA-TECH</h3>
@@ -279,22 +329,32 @@ document.getElementById("liste-en-ligne").innerHTML=autres.length?autres.map(n=>
 <div style="padding:8px;display:flex;gap:8px;align-items:center" id="barreForum"><div style="flex:1;background:white;border-radius:25px;display:flex;align-items:center;padding:5px 12px;min-width:0"><span>😊</span>
 <input id="forumMessage" placeholder="Message" style="flex:1;border:none;outline:none;padding:8px;font-size:15px;min-width:0" onkeydown="if(event.key==='Enter')publierAvis()">
 <label style="font-size:20px;cursor:pointer">📷<input type="file" accept="image/*" style="display:none" onchange="envoyerPhotoForum(this)"></label></div>
+<button id="btnAnnulerVocal" onclick="annulerVocal()" style="display:none;background:#dc2626;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;flex-shrink:0">🗑️</button>
 <button id="btnVocal" onclick="basculerVocal()" style="background:#25D366;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;flex-shrink:0">🎤</button>
 <button onclick="publierAvis()" style="background:#2563eb;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:22px;flex-shrink:0">➤</button></div></div>
 <script>
 let reponseA=null;
-function ouvrirServiceClient(){document.getElementById('popupService').style.display='block';}
+function ouvrirServiceClient(){if(bloquerSiExpire())return;document.getElementById('popupService').style.display='block';}
 function envoyerServiceClient(){let msg=document.getElementById('scMessage').value;if(!msg){alert('Écris ta difficulté stp');return;}
 window.open("https://wa.me/237692831581?text="+encodeURIComponent("🎧 SERVICE CLIENT TRA-TECH\nNom: "+document.getElementById('scNom').value+"\nTel: "+document.getElementById('scTel').value+"\nProblème: "+document.getElementById('scType').value+"\nMessage: "+msg),"_blank");
 document.getElementById('popupService').style.display='none';}
-function ouvrirForum(){document.getElementById('popupForum').style.display='flex';appliquerThemeForum();afficherAvis();}
+function ouvrirForum(){if(bloquerSiExpire())return;document.getElementById('popupForum').style.display='flex';appliquerThemeForum();afficherAvis();localStorage.setItem('tratech_forum_vu',Date.now());if(!rappelAboActif)document.getElementById('pointNotif').style.display='none';}
 function fermerForum(){document.getElementById('popupForum').style.display='none';}
+db.ref('forum').orderByChild('timestamp').limitToLast(1).on('value',function(snap){
+ let data=snap.val();if(!data)return;
+ let dernier=Object.values(data)[0];
+ let vu=parseInt(localStorage.getItem('tratech_forum_vu')||'0');
+ if(!vu){localStorage.setItem('tratech_forum_vu',dernier.timestamp||Date.now());return;}
+ let forumOuvert=document.getElementById('popupForum').style.display==='flex';
+ if(dernier.timestamp>vu&&dernier.deviceId!==monIdForum()&&!forumOuvert){
+  document.getElementById('pointNotif').style.display='block';
+ }
+});
 function basculerThemeForum(){localStorage.setItem('tratech_theme',localStorage.getItem('tratech_theme')==='sombre'?'clair':'sombre');appliquerThemeForum();afficherAvis(true);}
 function appliquerThemeForum(){let s=localStorage.getItem('tratech_theme')==='sombre';
 document.getElementById('popupForum').style.background=s?'#0b141a':'#ece5dd';document.getElementById('listeAvis').style.background=s?'#0b141a':'#ece5dd';
 document.getElementById('barreForum').style.background=s?'#0b141a':'#ece5dd';document.getElementById('btnTheme').textContent=s?'☀️':'🌙';}
 function estFondateur(){return localStorage.getItem('tratech_fondateur')==='oui';}
-function monIdForum(){let id=localStorage.getItem('tratech_device_id');if(!id){id='tel_'+Date.now()+'_'+Math.floor(Math.random()*100000);localStorage.setItem('tratech_device_id',id);}return id;}
 function monNomForum(){let nom=localStorage.getItem('tratech_nom');
 if(!nom||nom==="Anonyme"){nom=prompt("Ton nom pour le Forum ? Après tu ne pourras plus le changer !");
 if(!nom||!nom.trim())nom="Anonyme";nom=nom.trim();localStorage.setItem('tratech_nom',nom);
@@ -310,7 +370,7 @@ let avis={nom:monNomForum(),message:msg,deviceId:monIdForum(),date:new Date().to
 if(reponseA)avis.reponseA=reponseA;db.ref('forum').push(avis);document.getElementById('forumMessage').value='';annulerReponse();}
 function envoyerPhotoForum(input){let file=input.files[0];if(!file)return;let r=new FileReader();
 r.onload=function(e){db.ref('forum').push({nom:monNomForum(),message:"📷 Photo",image:e.target.result,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()});};r.readAsDataURL(file);}
-let mediaRecorder=null,chunksVocal=[],enregistrement=false,debutVocal=0;
+let mediaRecorder=null,chunksVocal=[],enregistrement=false,debutVocal=0,vocalAnnule=false;
 async function basculerVocal(){
  let btn=document.getElementById('btnVocal');
  if(enregistrement){mediaRecorder.stop();return;}
@@ -320,7 +380,9 @@ async function basculerVocal(){
   mediaRecorder.ondataavailable=function(e){chunksVocal.push(e.data);};
   mediaRecorder.onstop=function(){
    enregistrement=false;btn.textContent='🎤';btn.style.background='#25D366';
+   document.getElementById('btnAnnulerVocal').style.display='none';
    stream.getTracks().forEach(t=>t.stop());
+   if(vocalAnnule){vocalAnnule=false;return;}
    let duree=Math.round((Date.now()-debutVocal)/1000);
    if(duree<1)return;
    let blob=new Blob(chunksVocal,{type:mediaRecorder.mimeType||'audio/webm'});
@@ -331,16 +393,18 @@ async function basculerVocal(){
   };
   mediaRecorder.start();enregistrement=true;debutVocal=Date.now();
   btn.textContent='⏹️';btn.style.background='#dc2626';
+  document.getElementById('btnAnnulerVocal').style.display='block';
   setTimeout(function(){if(enregistrement)mediaRecorder.stop();},60000);
  }catch(e){alert("⚠️ Autorise le micro pour envoyer un vocal.");}
 }
+function annulerVocal(){vocalAnnule=true;if(enregistrement)mediaRecorder.stop();}
 function supprimerMessage(cle,nomMsg){if(confirm("Supprimer ce message de "+nomMsg+" ?"))db.ref('forum/'+cle).remove();}
 let forumEcoute=false,dernieresEntrees=[];
 function afficherAvis(force){let div=document.getElementById('listeAvis');
-function montrer(entries){dernieresEntrees=entries;let monId=monIdForum(),monNom=localStorage.getItem('tratech_nom')||'',sombre=localStorage.getItem('tratech_theme')==='sombre';
+function montrer(entries){dernieresEntrees=entries;let monId=monIdForum(),sombre=localStorage.getItem('tratech_theme')==='sombre';
 if(!entries.length){div.innerHTML='<p style="text-align:center;background:white;padding:10px;border-radius:10px;color:#111">Aucun message. Sois le premier !</p>';return;}
 div.innerHTML=entries.map(function(entry){let cle=entry[0],a=entry[1];
-let moi=(a.deviceId&&a.deviceId===monId)||(monNom&&a.nom===monNom);
+let moi=(a.deviceId&&a.deviceId===monId);
 let fond=moi?(sombre?'#005c4b':'#D7E8FF'):(sombre?'#202c33':'#fff'),texte=sombre?'#e9edef':'#111';
 let cote=moi?'align-self:flex-end;border-top-right-radius:0':'align-self:flex-start;border-top-left-radius:0';
 let badge=(a.nom&&a.nom.toLowerCase().includes("evrard"))?' 👑 Fondateur':'';
