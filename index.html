@@ -80,6 +80,7 @@ body.sombre .box p{color:#94a3b8}
 body.sombre .box input,body.sombre .box select,body.sombre .box textarea{background:#0f1a2e;border-color:#24344d;color:#fff}
 body.sombre .close{background:#24344d;color:#e9edef}
 body.sombre .pay-box{background:#1e3a5f;border-color:#2563eb;color:#e9edef}
+body.sombre #zoneCapture{background:#1e3a5f!important;color:#93c5fd!important}
 </style>
 </head>
 <body>
@@ -91,10 +92,12 @@ body.sombre .pay-box{background:#1e3a5f;border-color:#2563eb;color:#e9edef}
 <button onclick="payerPremium('MTN')" style="background:#ffcc00;color:#000;padding:14px;width:100%;border-radius:12px;border:0;font-weight:bold;margin-bottom:10px">Payer avec MTN MoMo</button>
 <button onclick="payerPremium('Orange')" style="background:#ff6600;color:#fff;padding:14px;width:100%;border-radius:12px;border:0;font-weight:bold">Payer avec Orange Money</button>
 <p id="msgPaiement2" style="font-size:13px;color:#16a34a;margin-top:8px"></p>
-<label style="display:block;text-align:left;font-size:12px;font-weight:800;margin-top:20px">Code de transaction reçu par SMS</label>
-<input id="abo-code" placeholder="Ex: OM123456789" style="width:100%;padding:13px;border-radius:12px;border:1px solid #cbd5e1;margin-top:5px;font-size:15px;color:#111">
+<label style="display:block;text-align:left;font-size:12px;font-weight:800;margin-top:20px">📸 Capture d'écran du paiement</label>
+<label for="abo-capture" id="zoneCaptureBloque" style="display:block;border:2px dashed #2563eb;background:#eff6ff;color:#2563eb;border-radius:14px;padding:20px;text-align:center;font-size:15px;font-weight:800;cursor:pointer;margin-top:5px">📸 Ajouter la capture d'écran<br><span style="font-size:12px;font-weight:400;color:#64748b">Clique ici et choisis la capture de ton paiement MoMo</span></label>
+<input id="abo-capture" type="file" accept="image/*" style="display:none" onchange="apercuCaptureBloque(this)">
+<img id="apercuCaptureBloque" style="display:none;max-width:100%;border-radius:12px;margin-top:10px">
 <button onclick="demanderValidation()" style="width:100%;background:#22c55e;color:#fff;border:none;padding:15px;border-radius:14px;font-weight:800;margin-top:14px">📩 J'AI PAYÉ, ENVOYER AU FONDATEUR</button>
-<p style="color:#64748b;font-size:12px;margin-top:10px">Le Fondateur vérifie ton paiement et remet ton profil. Ça peut prendre quelques minutes.</p>
+<p style="color:#64748b;font-size:12px;margin-top:10px">Le Fondateur vérifie ta capture et remet ton profil. Ça peut prendre quelques minutes.</p>
 <p id="aboMsg" style="color:#dc2626;font-weight:800;margin-top:10px"></p></div>
 
 <div class="top-fixe">
@@ -104,7 +107,7 @@ body.sombre .pay-box{background:#1e3a5f;border-color:#2563eb;color:#e9edef}
 <div id="enligne-box" onclick="voirEnLigne()"><b>En ligne : <span id="nombre-en-ligne">0</span> 👁️ Voir</b><div id="liste-en-ligne" style="display:none;margin-top:8px;max-height:130px;overflow-y:auto"></div></div>
 </div>
 <div style="text-align:right;margin:8px 20px 0"><span onclick="ouvrirPatron()" style="font-size:11px;color:#94a3b8;cursor:pointer">👑 Patron</span></div>
-<div class="modal" id="modalPatron"><div class="box"><h2>👑 Page Patron</h2><p>Vérifie d'abord dans tes SMS MoMo que les 1000 FCFA sont arrivés, puis valide.</p><div id="listeDemandes"></div><h3 style="margin-top:18px">🙈 Profils cachés (abonnement fini)</h3><div id="listeCaches"></div><button class="close" onclick="fermer('modalPatron')">Fermer</button></div></div>
+<div class="modal" id="modalPatron"><div class="box"><h2>👑 Page Patron</h2><p>Vérifie la capture et ton SMS MoMo que les 1000 FCFA sont arrivés, puis valide.</p><div id="listeDemandes"></div><h3 style="margin-top:18px">🙈 Profils cachés (abonnement fini)</h3><div id="listeCaches"></div><button class="close" onclick="fermer('modalPatron')">Fermer</button></div></div>
 <div class="modal" id="modalRappel"><div class="box" style="text-align:center"><h2>🔔 Rappel abonnement</h2><p id="texteRappel" style="font-size:15px"></p>
 <button onclick="payerPremium('MTN')" style="background:#ffcc00;color:#000;padding:13px;width:100%;border-radius:12px;border:0;font-weight:bold;margin-bottom:8px">Payer avec MTN MoMo</button>
 <button onclick="payerPremium('Orange')" style="background:#ff6600;color:#fff;padding:13px;width:100%;border-radius:12px;border:0;font-weight:bold">Payer avec Orange Money</button>
@@ -116,8 +119,10 @@ body.sombre .pay-box{background:#1e3a5f;border-color:#2563eb;color:#e9edef}
 <button onclick="payerPremium('MTN')" style="background:#ffcc00;color:#000;padding:14px;width:100%;border-radius:12px;border:0;font-weight:bold;margin-bottom:10px;font-size:15px">Payer avec MTN MoMo</button>
 <button onclick="payerPremium('Orange')" style="background:#ff6600;color:#fff;padding:14px;width:100%;border-radius:12px;border:0;font-weight:bold;font-size:15px">Payer avec Orange Money</button>
 <p id="msgPaiement" style="font-size:13px;color:#16a34a;margin-top:8px"></p>
-<label style="text-align:left">Code de transaction reçu par SMS</label>
-<input id="payer-code" placeholder="Ex: OM123456789">
+<label style="text-align:left">Capture d'écran du paiement</label>
+<label for="payer-capture" id="zoneCapture" style="display:block;border:2px dashed #2563eb;background:#eff6ff;color:#2563eb;border-radius:14px;padding:20px;text-align:center;font-size:15px;font-weight:800;cursor:pointer;margin-top:5px">📸 Ajouter la capture d'écran<br><span style="font-size:12px;font-weight:400;color:#64748b">Clique ici et choisis la capture de ton paiement MoMo</span></label>
+<input id="payer-capture" type="file" accept="image/*" style="display:none" onchange="apercuCapture(this)">
+<img id="apercuCapture" style="display:none;max-width:100%;border-radius:12px;margin-top:10px">
 <button class="save" style="background:#22c55e" onclick="envoyerCodePaiement()">📩 J'AI PAYÉ, ENVOYER AU FONDATEUR</button>
 <p id="payerMsg" style="color:#dc2626;font-weight:800"></p>
 <button class="close" onclick="fermer('modalPayer')">Fermer</button>
@@ -139,9 +144,9 @@ body.sombre .pay-box{background:#1e3a5f;border-color:#2563eb;color:#e9edef}
 <button class="save" onclick="ajouter()">✅ AJOUTER</button><button class="close" onclick="fermer('modalAdd')">Fermer</button><p id="addMsg" style="color:red;font-weight:800;text-align:center"></p></div></div>
 
 <div class="modal" id="modalPrem"><div class="box"><h2>👑 Devenir PREMIUM - 1000 FCFA</h2><p>Tu passes <b>EN HAUT</b> de la liste pendant 30 jours.</p>
-<div class="pay-box">💳 Envoie <b>1000 FCFA</b> au <b>+237 692831581</b>, puis mets le code reçu.</div>
-<label>Nom du travailleur</label><input id="p-nom" readonly><label>Code de paiement reçu</label><input id="p-code" placeholder="Ex: OM123456">
-<button class="save" onclick="validerPremium()">👑 VALIDER PREMIUM</button><button class="close" onclick="fermer('modalPrem')">Fermer</button><p id="premMsg" style="color:red;font-weight:800;text-align:center"></p></div></div>
+<div class="pay-box">💳 Envoie <b>1000 FCFA</b> au <b>+237 692831581</b>, puis mets la capture dans 👑 Payer en bas.</div>
+<label>Nom du travailleur</label><input id="p-nom" readonly>
+<button class="save" onclick="fermer('modalPrem');document.getElementById('modalPayer').style.display='block'">👑 ALLER PAYER</button><button class="close" onclick="fermer('modalPrem')">Fermer</button></div></div>
 
 <div class="modal" id="modalDel"><div class="box"><h2>❌ Supprimer</h2><p id="delTexte"></p><label>Code patron</label><input id="del-code" type="password">
 <button class="save" style="background:#dc2626" onclick="confirmerSuppression()">SUPPRIMER</button><button class="close" onclick="fermer('modalDel')">Annuler</button><p id="delMsg" style="color:red;font-weight:800;text-align:center"></p></div></div>
@@ -276,24 +281,47 @@ function ajouter(){
    alert("✅ Profil ajouté ! Tu as 2 mois gratuits. Tu as maintenant accès au Forum.");});
  });
 }
+function apercuCapture(input){
+ let file=input.files[0];if(!file)return;
+ let r=new FileReader();
+ r.onload=function(e){let img=document.getElementById('apercuCapture');img.src=e.target.result;img.style.display='block';document.getElementById('zoneCapture').innerHTML='✅ Capture ajoutée<br><span style="font-size:12px;font-weight:400;color:#64748b">Clique pour changer la capture</span>';};
+ r.readAsDataURL(file);
+}
+function apercuCaptureBloque(input){
+ let file=input.files[0];if(!file)return;
+ let r=new FileReader();
+ r.onload=function(e){let img=document.getElementById('apercuCaptureBloque');img.src=e.target.result;img.style.display='block';document.getElementById('zoneCaptureBloque').innerHTML='✅ Capture ajoutée<br><span style="font-size:12px;font-weight:400;color:#64748b">Clique pour changer la capture</span>';};
+ r.readAsDataURL(file);
+}
+function envoyerCapture(file,moi,monTel,msgId){
+ let img=new Image(),r=new FileReader();
+ r.onload=function(e){img.onload=function(){
+  let c=document.createElement('canvas');
+  let ratio=Math.min(1,700/img.width);
+  c.width=img.width*ratio;c.height=img.height*ratio;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  let capture=c.toDataURL('image/jpeg',0.7);
+  db.ref('demandesPaiement/'+monTel).set({tel:monTel,nom:moi?moi.nom:'?',capture:capture,date:Date.now()});
+  let msg=document.getElementById(msgId);msg.style.color='#16a34a';
+  msg.innerText="✅ Capture envoyée ! En attente de validation du Fondateur...";
+  window.open("https://wa.me/237692831581?text="+encodeURIComponent("💰 PAIEMENT TRA-TECH\nNom: "+(moi?moi.nom:'')+"\nNuméro: "+monTel+"\nMontant: 1000 FCFA\nFondateur, j'ai envoyé la capture du paiement dans l'application, valide stp."),"_blank");
+ };img.src=e.target.result;};
+ r.readAsDataURL(file);
+}
 function envoyerCodePaiement(){
- let code=document.getElementById('payer-code').value.trim(),monTel=localStorage.getItem('tratech_mon_tel');
+ let monTel=localStorage.getItem('tratech_mon_tel');
  let moi=travailleurs.find(t=>t.tel===monTel);
  if(!moi){document.getElementById('payerMsg').innerText="⚠️ Ajoute d'abord ton profil de travailleur, après tu pourras payer.";return;}
- if(code.length<6){document.getElementById('payerMsg').innerText="⚠️ Mets le vrai code de transaction reçu par SMS";return;}
- db.ref('demandesPaiement/'+monTel).set({tel:monTel,nom:moi.nom,code:code,date:Date.now()});
- document.getElementById('payerMsg').style.color='#16a34a';
- document.getElementById('payerMsg').innerText="✅ Demande envoyée ! En attente de validation du Fondateur...";
- window.open("https://wa.me/237692831581?text="+encodeURIComponent("💰 PAIEMENT TRA-TECH\nNom: "+moi.nom+"\nNuméro: "+monTel+"\nCode transaction: "+code+"\nMontant: 1000 FCFA\nFondateur, valide stp."),"_blank");
+ let file=document.getElementById('payer-capture').files[0];
+ if(!file){document.getElementById('payerMsg').innerText="⚠️ Mets la capture d'écran de ton paiement MoMo";return;}
+ envoyerCapture(file,moi,monTel,'payerMsg');
 }
 function demanderValidation(){
- let code=document.getElementById('abo-code').value.trim(),monTel=localStorage.getItem('tratech_mon_tel');
+ let monTel=localStorage.getItem('tratech_mon_tel');
  let moi=travailleurs.find(t=>t.tel===monTel);
- if(code.length<6){document.getElementById('aboMsg').innerText="⚠️ Mets le vrai code de transaction reçu par SMS";return;}
- db.ref('demandesPaiement/'+monTel).set({tel:monTel,nom:moi?moi.nom:'?',code:code,date:Date.now()});
- document.getElementById('aboMsg').style.color='#16a34a';
- document.getElementById('aboMsg').innerText="✅ Demande envoyée ! En attente de validation du Fondateur...";
- window.open("https://wa.me/237692831581?text="+encodeURIComponent("💰 PAIEMENT ABONNEMENT TRA-TECH\nNom: "+(moi?moi.nom:'')+"\nNuméro: "+monTel+"\nCode transaction: "+code+"\nMontant: 1000 FCFA\nFondateur, valide mon profil stp."),"_blank");
+ let file=document.getElementById('abo-capture').files[0];
+ if(!file){document.getElementById('aboMsg').innerText="⚠️ Mets la capture d'écran de ton paiement MoMo";return;}
+ envoyerCapture(file,moi,monTel,'aboMsg');
 }
 function ouvrirPatron(){
  let code=prompt("👑 Page Patron. Entre le CODE PATRON :");
@@ -305,7 +333,7 @@ function chargerDemandes(){
  db.ref('demandesPaiement').on('value',function(snap){
   let data=snap.val()||{},liste=Object.values(data);
   document.getElementById('listeDemandes').innerHTML=liste.length?liste.map(d=>
-   '<div style="background:#f1f5f9;border-radius:12px;padding:12px;margin-top:10px"><b>'+esc(d.nom)+'</b><br>📱 '+esc(d.tel)+'<br>🧾 Code: <b>'+esc(d.code)+'</b><br><span style="font-size:12px;color:#64748b">'+new Date(d.date).toLocaleString()+'</span><div style="display:flex;gap:8px;margin-top:10px"><button onclick="validerDemande(\''+d.tel+'\')" style="flex:1;background:#22c55e;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800">✅ Argent reçu, Valider</button><button onclick="refuserDemande(\''+d.tel+'\')" style="flex:1;background:#dc2626;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800">❌ Refuser</button></div></div>'
+   '<div style="background:#f1f5f9;border-radius:12px;padding:12px;margin-top:10px;color:#111"><b>'+esc(d.nom)+'</b><br>📱 '+esc(d.tel)+(d.code?'<br>🧾 Code: <b>'+esc(d.code)+'</b>':'')+(d.capture?'<br><img src="'+d.capture+'" style="max-width:100%;border-radius:10px;margin-top:8px">':'')+'<br><span style="font-size:12px;color:#64748b">'+new Date(d.date).toLocaleString()+'</span><div style="display:flex;gap:8px;margin-top:10px"><button onclick="validerDemande(\''+d.tel+'\')" style="flex:1;background:#22c55e;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800">✅ Argent reçu, Valider</button><button onclick="refuserDemande(\''+d.tel+'\')" style="flex:1;background:#dc2626;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800">❌ Refuser</button></div></div>'
   ).join(''):'<p style="text-align:center;color:#64748b;margin-top:15px">Aucune demande de paiement pour le moment.</p>';
  },function(err){
   document.getElementById('listeDemandes').innerHTML='<p style="text-align:center;color:red;margin-top:15px">⚠️ Firebase refuse la lecture des demandes. Vérifie les règles.</p>';
@@ -314,7 +342,7 @@ function chargerDemandes(){
 function chargerCaches(){
  let caches=travailleurs.filter(t=>!estVisible(t));
  document.getElementById('listeCaches').innerHTML=caches.length?caches.map(t=>
-  '<div style="background:#fef2f2;border-radius:12px;padding:12px;margin-top:10px"><b>'+esc(t.nom)+'</b> - '+esc(t.metier)+'<br>📱 '+esc(t.tel)+'<button onclick="remettreProfil(\''+t.tel+'\')" style="width:100%;background:#2563eb;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800;margin-top:10px">↩️ Remettre pour 1 mois</button></div>'
+  '<div style="background:#fef2f2;border-radius:12px;padding:12px;margin-top:10px;color:#111"><b>'+esc(t.nom)+'</b> - '+esc(t.metier)+'<br>📱 '+esc(t.tel)+'<button onclick="remettreProfil(\''+t.tel+'\')" style="width:100%;background:#2563eb;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800;margin-top:10px">↩️ Remettre pour 1 mois</button></div>'
  ).join(''):'<p style="text-align:center;color:#64748b;margin-top:10px">Aucun profil caché.</p>';
 }
 function remettreProfil(tel){validerDemande(tel);setTimeout(chargerCaches,800);}
@@ -330,7 +358,6 @@ function refuserDemande(tel){if(confirm("Refuser cette demande ?"))db.ref('deman
 function ouvrirSuppression(tel){currentDelTel=tel;let t=travailleurs.find(x=>x.tel===tel);document.getElementById('del-code').value="";document.getElementById('delMsg').innerText="";document.getElementById('delTexte').innerText="Tu veux supprimer "+t.nom+" ? Seul le patron peut le faire. C'est définitif, ses infos seront perdues.";document.getElementById('modalDel').style.display='block';}
 function confirmerSuppression(){if(document.getElementById('del-code').value.trim()!==CODE_PATRON){document.getElementById('delMsg').innerText="❌ Mauvais code !";return;}db.ref('travailleurs/'+currentDelTel).remove();fermer('modalDel');}
 function ouvrirPremium(tel){if(bloquerSiExpire())return;currentPremTel=tel;document.getElementById('p-nom').value=travailleurs.find(x=>x.tel===tel).nom;document.getElementById('modalPrem').style.display='block';}
-function validerPremium(){if(document.getElementById('p-code').value.trim().length<6){document.getElementById('premMsg').innerText="⚠️ Mets le code de paiement reçu";return;}db.ref('travailleurs/'+currentPremTel).update({premium:true});fermer('modalPrem');}
 function ouvrirWant(tel){if(bloquerSiExpire())return;currentWantTel=tel;document.getElementById('modalWant').style.display='block';}
 function envoyerCommande(){let client=document.getElementById('w-client').value.trim()||"Client Tra-tech",msg=document.getElementById('w-msg').value.trim()||"J'ai besoin de toi",t=travailleurs.find(x=>x.tel===currentWantTel);window.location.href="https://wa.me/"+t.tel+"?text="+encodeURIComponent("Bonjour "+t.nom+", je suis "+client+". Je viens de TRA-TECH. Je veux un "+t.metier+" à "+t.quartier+". "+msg);}
 function appliquerThemeApp(){
