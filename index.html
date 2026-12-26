@@ -163,7 +163,13 @@ const METIERS=["Électricien","Plombier","Maçon","Menuisier","Mécanicien auto"
 const EMOJI={"Électricien":"⚡","Plombier":"🔧","Maçon":"🧱","Menuisier":"🪚","Mécanicien auto":"🚗","Mécanicien moto":"🏍️","Coiffeuse":"💇‍♀️","Coiffeur":"💈","Couturier":"🧵","Peintre":"🎨","Carreleur":"⬜","Soudeur":"🔥","Forgeron":"⚒️","Vitrier":"🪟","Climaticien":"❄️","Frigoriste":"🧊","Réparateur téléphone":"📱","Informaticien":"💻","Photographe":"📸","Vidéaste":"🎥","DJ":"🎧","Décorateur":"🎈","Traiteur":"🍽️","Pâtissier":"🎂","Boulanger":"🥖","Boucher":"🥩","Poissonnier":"🐟","Agriculteur":"🌾","Éleveur":"🐄","Jardinier":"🌿","Chauffeur":"🚕","Moto-taximan":"🛵","Déménageur":"📦","Femme de ménage":"🧹","Nounou":"👶","Gardien":"🛡️","Agent de sécurité":"👮","Technicien TV":"📺","Panneaux solaires":"☀️","Foreur de puits":"💧","Vidangeur":"🚛","Dératiseur":"🐀","Esthéticienne":"💄","Manucure":"💅","Maquilleuse":"🪞","Masseur":"💆","Professeur à domicile":"📚","Répétiteur":"✏️","Traducteur":"🌍","Agent immobilier":"🏠"};
 const COULEURS=["#fef3c7","#dbeafe","#ffedd5","#fce7f3","#dcfce7","#ede9fe"];
 const QUARTIERS=["Akwa","Bonanjo","Bali","Bonapriso","Deïdo","Bonabéri","New Bell","Ndokoti","Bépanda","PK8","PK9","PK10","PK11","PK12","PK13","PK14","PK15","PK16","PK17","PK18","PK19","PK20","PK21","Logbessou","Logpom","Makepe","Bonamoussadi","Kotto","Denver","Ndogpassi","Ndogbong","Cité des Palmiers","Village","Yassa","Japoma","Nyalla","Bassa","Ange Raphaël","Bonendale","Sodiko","Mabanda","Grand Hangar","Bonassama","Bojongo","Akwa Nord","Lendi","Mbanga Bakoko","Ngoma","Youpwe","Bonanloka","Bessengue","Nkololoun","Kassalafam","Brazzaville","Congo","Bonamouang","Bonadikombo","Bonajinje","Bonamatoumbe","Bonambappe","Bonatone","Bonamouti","Bonapongo","Manoka","Dibombari","Bonépoupa"];
-const CODE_PATRON="1982",JOUR=86400000,DELAI=5*JOUR;
+const EMPREINTE_PATRON="07cc6c042fec3d203f376478779ec59a41174d524aeee8c6e8d8d9a3aa488c78",JOUR=86400000,DELAI=5*JOUR;
+async function verifierCodePatron(code){
+ if(!code)return false;
+ let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code.trim()));
+ let hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ return hex===EMPREINTE_PATRON;
+}
 firebase.initializeApp({databaseURL:"https://tra-tech-49092-default-rtdb.firebaseio.com"});
 const db=firebase.database();
 function monIdForum(){let id=localStorage.getItem('tratech_device_id');if(!id){id='tel_'+Date.now()+'_'+Math.floor(Math.random()*100000);localStorage.setItem('tratech_device_id',id);}return id;}
@@ -323,9 +329,9 @@ function demanderValidation(){
  if(!file){document.getElementById('aboMsg').innerText="⚠️ Mets la capture d'écran de ton paiement MoMo";return;}
  envoyerCapture(file,moi,monTel,'aboMsg');
 }
-function ouvrirPatron(){
+async function ouvrirPatron(){
  let code=prompt("👑 Page Patron. Entre le CODE PATRON :");
- if(code!==CODE_PATRON){alert("❌ Mauvais code");return;}
+ if(!(await verifierCodePatron(code))){alert("❌ Mauvais code");return;}
  document.getElementById('modalPatron').style.display='block';chargerDemandes();chargerCaches();
 }
 function chargerDemandes(){
@@ -356,7 +362,7 @@ function validerDemande(tel){
 }
 function refuserDemande(tel){if(confirm("Refuser cette demande ?"))db.ref('demandesPaiement/'+tel).remove();}
 function ouvrirSuppression(tel){currentDelTel=tel;let t=travailleurs.find(x=>x.tel===tel);document.getElementById('del-code').value="";document.getElementById('delMsg').innerText="";document.getElementById('delTexte').innerText="Tu veux supprimer "+t.nom+" ? Seul le patron peut le faire. C'est définitif, ses infos seront perdues.";document.getElementById('modalDel').style.display='block';}
-function confirmerSuppression(){if(document.getElementById('del-code').value.trim()!==CODE_PATRON){document.getElementById('delMsg').innerText="❌ Mauvais code !";return;}db.ref('travailleurs/'+currentDelTel).remove();fermer('modalDel');}
+async function confirmerSuppression(){if(!(await verifierCodePatron(document.getElementById('del-code').value))){document.getElementById('delMsg').innerText="❌ Mauvais code !";return;}db.ref('travailleurs/'+currentDelTel).remove();fermer('modalDel');}
 function ouvrirPremium(tel){if(bloquerSiExpire())return;currentPremTel=tel;document.getElementById('p-nom').value=travailleurs.find(x=>x.tel===tel).nom;document.getElementById('modalPrem').style.display='block';}
 function ouvrirWant(tel){if(bloquerSiExpire())return;currentWantTel=tel;document.getElementById('modalWant').style.display='block';}
 function envoyerCommande(){let client=document.getElementById('w-client').value.trim()||"Client Tra-tech",msg=document.getElementById('w-msg').value.trim()||"J'ai besoin de toi",t=travailleurs.find(x=>x.tel===currentWantTel);window.location.href="https://wa.me/"+t.tel+"?text="+encodeURIComponent("Bonjour "+t.nom+", je suis "+client+". Je viens de TRA-TECH. Je veux un "+t.metier+" à "+t.quartier+". "+msg);}
@@ -449,8 +455,8 @@ function monNomForum(){let nom=localStorage.getItem('tratech_nom');
 if(!nom||nom==="Anonyme"){nom=prompt("Ton nom pour le Forum ? Après tu ne pourras plus le changer !");
 if(!nom||!nom.trim())nom="Anonyme";nom=nom.trim();localStorage.setItem('tratech_nom',nom);
 if(nom.toLowerCase().includes("evrard"))localStorage.setItem('tratech_fondateur','oui');}return nom;}
-function changerNomForum(){if(!estFondateur()){let code=prompt("Réservé au Fondateur. CODE PATRON :");
-if(code==="1982"){localStorage.setItem('tratech_fondateur','oui');alert("✅ Fondateur reconnu !");}else{alert("❌ Ton nom est bloqué.");return;}}
+async function changerNomForum(){if(!estFondateur()){let code=prompt("Réservé au Fondateur. CODE PATRON :");
+if(await verifierCodePatron(code){localStorage.setItem('tratech_fondateur','oui');alert("✅ Fondateur reconnu !");}else{alert("❌ Ton nom est bloqué.");return;}}
 let n=prompt("Fondateur, ton nouveau nom ?");if(n&&n.trim()){localStorage.setItem('tratech_nom',n.trim());afficherAvis(true);}}
 function repondreMessage(nom,message){reponseA={nom,message};let z=document.getElementById('zoneReponse');z.style.display='block';
 z.innerHTML='↩️ Réponse à <b>'+esc(nom)+'</b> : '+esc(message)+' <span onclick="annulerReponse()" style="float:right;cursor:pointer">✕</span>';document.getElementById('forumMessage').focus();}
