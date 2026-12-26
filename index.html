@@ -115,14 +115,7 @@ const EMOJI={"Électricien":"⚡","Plombier":"💧","Mécanicien":"🔧","Maçon
 const CODE_PATRON="1234";
 function payerPremium(o){document.getElementById("msgPaiement").innerText="Ouverture de l'appel "+o+"... Appuie sur Appeler.";window.location.href="tel:%23150*1*1*692831581%23";}
 let defaut=[
-{nom:"Evrard Kamsu",metier:"Installateur GPS",quartier:"Deïdo",tel:"237692831581",prix:10000,premium:true,fav:false,note:"★★★★★ 4.9"},
-{nom:"Jean Paul M.",metier:"Électricien",quartier:"Akwa",tel:"237690000001",prix:5000,premium:true,fav:false,note:"★★★★★ 4.8"},
-{nom:"Amina B.",metier:"Plombier",quartier:"Bonabéri",tel:"237690000002",prix:5000,premium:false,fav:false,note:"★★★★☆ 4.7"},
-{nom:"Franck T.",metier:"Mécanicien",quartier:"New Bell",tel:"237690000003",prix:8000,premium:false,fav:false,note:"★★★★★ 5.0"},
-{nom:"Grace N.",metier:"Coiffeur / Coiffeuse",quartier:"Akwa",tel:"237690000004",prix:3000,premium:false,fav:false,note:"★★★★★ 4.9"},
-{nom:"Ibrahim O.",metier:"Couturier / Couturière",quartier:"New Bell",tel:"237690000005",prix:4000,premium:false,fav:false,note:"★★★★☆ 4.6"},
-{nom:"Marc D.",metier:"Soudeur",quartier:"Bonabéri",tel:"237690000006",prix:7000,premium:false,fav:false,note:"★★★★★ 4.8"},
-{nom:"Yannick S.",metier:"Menuisier",quartier:"Makepe",tel:"237690000007",prix:10000,premium:false,fav:false,note:"★★★★★ 4.9"}];
+];
 let travailleurs=JSON.parse(localStorage.getItem('tratech_v7')||'null')||defaut;
 if(!travailleurs.length)travailleurs=defaut;
 let cat="Tous",onlyFav=false,currentPremIdx=null,currentWantIdx=null,currentDelIdx=null;
