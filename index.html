@@ -325,5 +325,41 @@ function afficherAvis(){
  }catch(e){montrerListe([]);}
 }
 </script>
+ <button id="btnInstaller" style="position:fixed;bottom:88px;left:16px;background:#22c55e;color:#fff;border:none;padding:14px 17px;border-radius:100px;font-weight:800;z-index:30;box-shadow:0 4px 14px rgba(0,0,0,.4)">📲 Installer l'application</button>
+
+<div id="popupInstall" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:200;padding:18px;overflow-y:auto">
+<div style="background:#fff;color:#111;border-radius:26px;padding:22px;max-width:430px;margin:15px auto">
+<h2>📲 Installer TRA-TECH</h2>
+<div id="texteInstall" style="font-size:15px;line-height:1.7;margin-top:12px"></div>
+<button onclick="document.getElementById('popupInstall').style.display='none'" style="width:100%;background:#2563eb;color:#fff;border:none;padding:14px;border-radius:14px;font-weight:800;margin-top:16px">J'ai compris</button>
+</div>
+</div>
+
+<script>
+let inviteInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  inviteInstall=e;
+});
+document.getElementById('btnInstaller').onclick=async function(){
+  if(inviteInstall){
+    inviteInstall.prompt();
+    await inviteInstall.userChoice;
+    inviteInstall=null;
+    return;
+  }
+  let iphone=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  document.getElementById('texteInstall').innerHTML=iphone
+  ? "Sur <b>iPhone</b> :<br><br>1. Ouvre ce lien dans <b>Safari</b><br>2. Appuie sur <b>Partager</b> en bas, le carré avec la flèche ⬆️<br>3. Descends et appuie sur <b>Sur l'écran d'accueil</b><br>4. Appuie sur <b>Ajouter</b><br><br>L'icône TRA-TECH va apparaître comme une vraie application."
+  : "Sur <b>Android</b> :<br><br>1. Appuie sur les <b>3 points ⋮</b> en haut à droite de Chrome<br>2. Appuie sur <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b><br>3. Appuie sur <b>Ajouter</b> / <b>Installer</b><br><br>L'icône TRA-TECH va apparaître comme une vraie application.";
+  document.getElementById('popupInstall').style.display='block';
+};
+window.addEventListener('appinstalled',function(){
+  document.getElementById('btnInstaller').style.display='none';
+});
+if(window.matchMedia('(display-mode: standalone)').matches){
+  document.getElementById('btnInstaller').style.display='none';
+}
+</script>
 </body>
 </html>
