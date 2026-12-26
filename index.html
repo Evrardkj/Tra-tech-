@@ -514,8 +514,20 @@ function annulerReponse(){reponseA=null;document.getElementById('zoneReponse').s
 function publierAvis(){let msg=document.getElementById('forumMessage').value.trim();if(!msg)return;
 let avis={nom:monNomForum(),message:msg,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()};
 if(reponseA)avis.reponseA=reponseA;db.ref('forum').push(avis);document.getElementById('forumMessage').value='';annulerReponse();}
-function envoyerPhotoForum(input){let file=input.files[0];if(!file)return;let r=new FileReader();
-r.onload=function(e){db.ref('forum').push({nom:monNomForum(),message:"📷 Photo",image:e.target.result,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()});};r.readAsDataURL(file);}
+function envoyerPhotoForum(input){
+ let file=input.files[0];if(!file)return;
+ let img=new Image(),r=new FileReader();
+ r.onload=function(e){img.onload=function(){
+  let c=document.createElement('canvas');
+  let ratio=Math.min(1,800/img.width);
+  c.width=img.width*ratio;c.height=img.height*ratio;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  let photo=c.toDataURL('image/jpeg',0.75);
+  db.ref('forum').push({nom:monNomForum(),message:"📷 Photo",image:photo,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()});
+  input.value='';
+ };img.src=e.target.result;};
+ r.readAsDataURL(file);
+}
 let mediaRecorder=null,chunksVocal=[],enregistrement=false,debutVocal=0,vocalAnnule=false;
 async function basculerVocal(){
  let btn=document.getElementById('btnVocal');
