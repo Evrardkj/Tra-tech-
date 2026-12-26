@@ -456,7 +456,7 @@ if(!nom||nom==="Anonyme"){nom=prompt("Ton nom pour le Forum ? Après tu ne pourr
 if(!nom||!nom.trim())nom="Anonyme";nom=nom.trim();localStorage.setItem('tratech_nom',nom);
 if(nom.toLowerCase().includes("evrard"))localStorage.setItem('tratech_fondateur','oui');}return nom;}
 async function changerNomForum(){if(!estFondateur()){let code=prompt("Réservé au Fondateur. CODE PATRON :");
-if(await verifierCodePatron(code){localStorage.setItem('tratech_fondateur','oui');alert("✅ Fondateur reconnu !");}else{alert("❌ Ton nom est bloqué.");return;}}
+if(await verifierCodePatron(code)){localStorage.setItem('tratech_fondateur','oui');alert("✅ Fondateur reconnu !");}else{alert("❌ Ton nom est bloqué.");return;}}
 let n=prompt("Fondateur, ton nouveau nom ?");if(n&&n.trim()){localStorage.setItem('tratech_nom',n.trim());afficherAvis(true);}}
 function repondreMessage(nom,message){reponseA={nom,message};let z=document.getElementById('zoneReponse');z.style.display='block';
 z.innerHTML='↩️ Réponse à <b>'+esc(nom)+'</b> : '+esc(message)+' <span onclick="annulerReponse()" style="float:right;cursor:pointer">✕</span>';document.getElementById('forumMessage').focus();}
