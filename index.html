@@ -55,6 +55,32 @@ html,body{width:100%;overflow-x:hidden!important;touch-action:pan-y}body{backgro
 .bottom span.actif{background:#eff6ff;color:#2563eb;font-weight:800}
 #alerteAbo{display:none;margin:12px 20px 0;background:#fef2f2;border:1px solid #f87171;color:#7f1d1d;border-radius:14px;padding:12px;font-size:13px;font-weight:700}
 .prem-card{margin:14px 20px 0;background:#fff;border:1px solid #dbe4f0;border-radius:18px;padding:14px;box-shadow:0 3px 14px rgba(15,32,64,.06)}
+body.sombre{background:#0b1220;color:#e9edef}
+body.sombre .top-fixe{background:#0b1220;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+body.sombre .logo,body.sombre .titre{color:#fff}
+body.sombre .badge{background:#17263d;color:#60a5fa}
+body.sombre #enligne-box{background:#17263d;color:#e9edef}
+body.sombre .search-pill{background:#17263d;border-color:#24344d}
+body.sombre .search-pill input{color:#fff}
+body.sombre .quartier-row select{background:#17263d;border-color:#24344d;color:#fff}
+body.sombre .stat,body.sombre .card,body.sombre .prem-card{background:#17263d;border-color:#24344d;box-shadow:none;color:#e9edef}
+body.sombre .stat span,body.sombre .job,body.sombre .loc{color:#94a3b8}
+body.sombre .price{color:#fff}
+body.sombre .cats button{color:#e9edef}
+body.sombre .cats .rond{background:#17263d!important}
+body.sombre .cats button.active{color:#60a5fa}
+body.sombre .cats button.active .rond{border-color:#60a5fa;background:#1e3a5f!important}
+body.sombre .wa{background:#17263d;color:#60a5fa;border-color:#60a5fa}
+body.sombre .want{background:#1e3a5f;color:#93c5fd}
+body.sombre .photo-emoji{background:#1e3a5f}
+body.sombre .bottom{background:#0f1a2e;border-top-color:#24344d}
+body.sombre .bottom span{color:#94a3b8}
+body.sombre .bottom span.actif{background:#17263d;color:#60a5fa}
+body.sombre .box{background:#17263d;color:#e9edef}
+body.sombre .box p{color:#94a3b8}
+body.sombre .box input,body.sombre .box select,body.sombre .box textarea{background:#0f1a2e;border-color:#24344d;color:#fff}
+body.sombre .close{background:#24344d;color:#e9edef}
+body.sombre .pay-box{background:#1e3a5f;border-color:#2563eb;color:#e9edef}
 </style>
 </head>
 <body>
@@ -73,14 +99,14 @@ html,body{width:100%;overflow-x:hidden!important;touch-action:pan-y}body{backgro
 <p id="aboMsg" style="color:#dc2626;font-weight:800;margin-top:10px"></p></div>
 
 <div class="top-fixe">
-<div class="logo-row"><div class="logo"><span class="eclair">⚡</span> TRA-<span class="tech">TECH</span></div><span class="cloche" onclick="ouvrirCloche()">🔔<span id="pointNotif"></span></span></div>
+<div class="logo-row"><div class="logo"><span class="eclair">⚡</span> TRA-<span class="tech">TECH</span></div><span style="display:flex;gap:16px;align-items:center"><span id="btnThemeApp" onclick="basculerThemeApp()" style="font-size:22px;cursor:pointer">🌙</span><span class="cloche" onclick="ouvrirCloche()">🔔<span id="pointNotif"></span></span></span></div>
 <div class="titre">Le meilleur travailleur<br><span>à Douala, en 1 minute</span></div>
 <span class="badge">✅ 100% Vérifié • 🇨🇲 Douala • V10</span>
 <div id="enligne-box" onclick="voirEnLigne()"><b>En ligne : <span id="nombre-en-ligne">0</span> 👁️ Voir</b><div id="liste-en-ligne" style="display:none;margin-top:8px;max-height:130px;overflow-y:auto"></div></div>
 </div>
 <div style="text-align:right;margin:8px 20px 0"><span onclick="ouvrirPatron()" style="font-size:11px;color:#94a3b8;cursor:pointer">👑 Patron</span></div>
 <div class="modal" id="modalPatron"><div class="box"><h2>👑 Page Patron</h2><p>Vérifie d'abord dans tes SMS MoMo que les 1000 FCFA sont arrivés, puis valide.</p><div id="listeDemandes"></div><h3 style="margin-top:18px">🙈 Profils cachés (abonnement fini)</h3><div id="listeCaches"></div><button class="close" onclick="fermer('modalPatron')">Fermer</button></div></div>
-<div class="modal" id="modalRappel"><div class="box" style="text-align:center"><h2>🔔 Rappel abonnement</h2><p id="texteRappel" style="font-size:15px;color:#0f2040"></p>
+<div class="modal" id="modalRappel"><div class="box" style="text-align:center"><h2>🔔 Rappel abonnement</h2><p id="texteRappel" style="font-size:15px"></p>
 <button onclick="payerPremium('MTN')" style="background:#ffcc00;color:#000;padding:13px;width:100%;border-radius:12px;border:0;font-weight:bold;margin-bottom:8px">Payer avec MTN MoMo</button>
 <button onclick="payerPremium('Orange')" style="background:#ff6600;color:#fff;padding:13px;width:100%;border-radius:12px;border:0;font-weight:bold">Payer avec Orange Money</button>
 <p id="msgPaiement3" style="font-size:13px;color:#16a34a;margin-top:8px"></p>
@@ -240,7 +266,7 @@ function ajouter(){
    db.ref('travailleurs/'+tel).set({nom,metier,quartier,tel,prix,photo:photo||'',premium:false,note:"★★★★★ 5.0",dateAjout:Date.now(),payeJusqua:finDansMois(2)});
    localStorage.setItem('tratech_mon_tel',tel);fermer('modalAdd');cat="Tous";onlyFav=false;
    document.getElementById('search').value="";document.getElementById('quartierFiltre').value="Tous quartiers";
-   alert("✅ Profil ajouté ! Tu as 2 mois gratuits.");});
+   alert("✅ Profil ajouté ! Tu as 2 mois gratuits. Tu as maintenant accès au Forum.");});
  });
 }
 function demanderValidation(){
@@ -290,6 +316,16 @@ function ouvrirPremium(tel){if(bloquerSiExpire())return;currentPremTel=tel;docum
 function validerPremium(){if(document.getElementById('p-code').value.trim().length<6){document.getElementById('premMsg').innerText="⚠️ Mets le code de paiement reçu";return;}db.ref('travailleurs/'+currentPremTel).update({premium:true});fermer('modalPrem');}
 function ouvrirWant(tel){if(bloquerSiExpire())return;currentWantTel=tel;document.getElementById('modalWant').style.display='block';}
 function envoyerCommande(){let client=document.getElementById('w-client').value.trim()||"Client Tra-tech",msg=document.getElementById('w-msg').value.trim()||"J'ai besoin de toi",t=travailleurs.find(x=>x.tel===currentWantTel);window.location.href="https://wa.me/"+t.tel+"?text="+encodeURIComponent("Bonjour "+t.nom+", je suis "+client+". Je viens de TRA-TECH. Je veux un "+t.metier+" à "+t.quartier+". "+msg);}
+function appliquerThemeApp(){
+ let sombre=localStorage.getItem('tratech_theme_app')==='sombre';
+ document.body.classList.toggle('sombre',sombre);
+ document.getElementById('btnThemeApp').textContent=sombre?'☀️':'🌙';
+}
+function basculerThemeApp(){
+ localStorage.setItem('tratech_theme_app',localStorage.getItem('tratech_theme_app')==='sombre'?'clair':'sombre');
+ appliquerThemeApp();
+}
+appliquerThemeApp();
 function ajusterHaut(){document.body.style.paddingTop=(document.querySelector('.top-fixe').offsetHeight+8)+'px';}
 window.addEventListener('load',ajusterHaut);window.addEventListener('resize',ajusterHaut);setTimeout(ajusterHaut,300);
 function voirEnLigne(){let l=document.getElementById('liste-en-ligne');l.style.display=l.style.display==='none'?'block':'none';setTimeout(ajusterHaut,50);}
@@ -338,7 +374,17 @@ function ouvrirServiceClient(){if(bloquerSiExpire())return;document.getElementBy
 function envoyerServiceClient(){let msg=document.getElementById('scMessage').value;if(!msg){alert('Écris ta difficulté stp');return;}
 window.open("https://wa.me/237692831581?text="+encodeURIComponent("🎧 SERVICE CLIENT TRA-TECH\nNom: "+document.getElementById('scNom').value+"\nTel: "+document.getElementById('scTel').value+"\nProblème: "+document.getElementById('scType').value+"\nMessage: "+msg),"_blank");
 document.getElementById('popupService').style.display='none';}
-function ouvrirForum(){if(bloquerSiExpire())return;document.getElementById('popupForum').style.display='flex';appliquerThemeForum();afficherAvis();localStorage.setItem('tratech_forum_vu',Date.now());if(!rappelAboActif)document.getElementById('pointNotif').style.display='none';}
+function ouvrirForum(){
+ if(bloquerSiExpire())return;
+ let monTel=localStorage.getItem('tratech_mon_tel');
+ let jeSuisTravailleur=monTel&&travailleurs.some(t=>t.tel===monTel);
+ if(!jeSuisTravailleur){
+  alert("🔒 Le Forum est réservé aux travailleurs inscrits sur TRA-TECH.\n\nAjoute d'abord ton profil de travailleur, c'est gratuit pendant 2 mois, et après tu auras accès au Forum et aux opportunités.");
+  document.getElementById('modalAdd').style.display='block';
+  return;
+ }
+ document.getElementById('popupForum').style.display='flex';appliquerThemeForum();afficherAvis();localStorage.setItem('tratech_forum_vu',Date.now());if(!rappelAboActif)document.getElementById('pointNotif').style.display='none';
+}
 function fermerForum(){document.getElementById('popupForum').style.display='none';}
 db.ref('forum').orderByChild('timestamp').limitToLast(1).on('value',function(snap){
  let data=snap.val();if(!data)return;
