@@ -85,7 +85,6 @@ body.sombre #zoneCapture{background:#1e3a5f!important;color:#93c5fd!important}
 </head>
 <body>
 <div id="no-internet" style="display:none;position:fixed;inset:0;background:#fff;color:#0f2040;z-index:999;text-align:center;padding-top:120px"><h1 style="font-size:50px">📵</h1><h2>Pas de connexion internet</h2><button onclick="location.reload()" style="margin-top:20px;background:#2563eb;color:#fff;border:none;padding:14px 22px;border-radius:14px;font-weight:800">🔄 RÉESSAYER</button></div>
-
 <div id="ecranBloque" style="display:none;position:fixed;inset:0;background:#fff;color:#0f2040;z-index:500;padding:25px;overflow-y:auto;text-align:center">
 <h1 style="font-size:55px;margin-top:40px">🔒</h1><h2>Ton abonnement est terminé</h2>
 <p style="color:#64748b;margin:12px 0">Tes 2 mois gratuits et tes 5 jours de délai sont finis. Ton profil est retiré. Paie <b>1000 FCFA</b> pour le remettre pendant 1 mois.</p>
@@ -99,7 +98,6 @@ body.sombre #zoneCapture{background:#1e3a5f!important;color:#93c5fd!important}
 <button onclick="demanderValidation()" style="width:100%;background:#22c55e;color:#fff;border:none;padding:15px;border-radius:14px;font-weight:800;margin-top:14px">📩 J'AI PAYÉ, ENVOYER AU FONDATEUR</button>
 <p style="color:#64748b;font-size:12px;margin-top:10px">Le Fondateur vérifie ta capture et remet ton profil. Ça peut prendre quelques minutes.</p>
 <p id="aboMsg" style="color:#dc2626;font-weight:800;margin-top:10px"></p></div>
-
 <div class="top-fixe">
 <div class="logo-row"><div class="logo"><span class="eclair">⚡</span> TRA-<span class="tech">TECH</span></div><span style="display:flex;gap:16px;align-items:center"><span id="btnThemeApp" onclick="basculerThemeApp()" style="font-size:22px;cursor:pointer">🌙</span><span class="cloche" onclick="ouvrirCloche()">🔔<span id="pointNotif"></span></span></span></div>
 <div class="titre">Le meilleur travailleur<br><span>à Douala, en 1 minute</span></div>
@@ -128,61 +126,53 @@ body.sombre #zoneCapture{background:#1e3a5f!important;color:#93c5fd!important}
 <button class="close" onclick="fermer('modalPayer')">Fermer</button>
 </div></div>
 <div id="alerteAbo"></div>
-
 <div class="search-wrap"><div class="search-pill">🔍 <input id="search" placeholder="Rechercher un métier, un quartier..."></div><button class="filtre-btn" onclick="document.getElementById('quartierFiltre').focus()">🎚️</button></div>
 <div class="quartier-row"><select id="quartierFiltre"></select></div>
 <div class="cats" id="cats"></div>
 <div class="stats"><div class="stat"><b id="total">0</b><span>Travailleurs</span></div><div class="stat"><b id="totalPrem">0</b><span>👑 Premium</span></div><div class="stat"><b>4.9 ★</b><span>Note moyenne</span></div></div>
 <div class="grid" id="list"><p style="text-align:center;padding:20px;color:#64748b">Chargement des travailleurs...</p></div>
 <button class="add-btn" onclick="if(!bloquerSiExpire())document.getElementById('modalAdd').style.display='block'">+ Ajouter Travailleur</button>
-
 <div class="modal" id="modalAdd"><div class="box"><h2>➕ Ajouter un travailleur</h2><p>🎁 2 mois gratuits, ensuite 1000 FCFA par mois. Ton numéro WhatsApp est ton identifiant : un seul profil par numéro.</p>
 <label>📷 Ta photo (comme sur l'affiche)</label><input id="f-photo" type="file" accept="image/*">
 <label>Nom complet</label><input id="f-nom" placeholder="Ex: Evrard Kamsu"><label>Métier</label><select id="f-metier"></select>
 <label>Quartier</label><select id="f-quartier"></select><label>Prix à partir de (FCFA)</label><input id="f-prix" placeholder="5000" type="number">
 <label>Numéro WhatsApp avec 237</label><input id="f-tel" placeholder="237690000000" type="number">
 <button class="save" onclick="ajouter()">✅ AJOUTER</button><button class="close" onclick="fermer('modalAdd')">Fermer</button><p id="addMsg" style="color:red;font-weight:800;text-align:center"></p></div></div>
-
 <div class="modal" id="modalPrem"><div class="box"><h2>👑 Devenir PREMIUM - 1000 FCFA</h2><p>Tu passes <b>EN HAUT</b> de la liste pendant 30 jours.</p>
 <div class="pay-box">💳 Envoie <b>1000 FCFA</b> au <b>+237 692831581</b>, puis mets la capture dans 👑 Payer en bas.</div>
 <label>Nom du travailleur</label><input id="p-nom" readonly>
 <button class="save" onclick="fermer('modalPrem');document.getElementById('modalPayer').style.display='block'">👑 ALLER PAYER</button><button class="close" onclick="fermer('modalPrem')">Fermer</button></div></div>
-
-<div class="modal" id="modalDel"><div class="box"><h2>❌ Supprimer</h2><p id="delTexte"></p><label>Code patron</label><input id="del-code" type="password">
+<div class="modal" id="modalDel"><div class="box"><h2>❌ Supprimer</h2><p id="delTexte"></p>
 <button class="save" style="background:#dc2626" onclick="confirmerSuppression()">SUPPRIMER</button><button class="close" onclick="fermer('modalDel')">Annuler</button><p id="delMsg" style="color:red;font-weight:800;text-align:center"></p></div></div>
-
 <div class="modal" id="modalWant"><div class="box"><h2>📩 Je veux ce travailleur</h2><label>Ton nom</label><input id="w-client"><label>Ton message</label><textarea id="w-msg" rows="3"></textarea>
 <button class="save" style="background:#25D366" onclick="envoyerCommande()">Envoyer sur WhatsApp</button><button class="close" onclick="fermer('modalWant')">Fermer</button></div></div>
-
 <div class="bottom"><span class="actif" onclick="onlyFav=false;afficher()"><b>🏠</b>Accueil</span><span onclick="ouvrirRecherche()"><b>🔍</b>Recherche</span><span id="btnFav" onclick="onlyFav=!onlyFav;afficher()"><b>❤️</b>Favoris</span><span onclick="document.getElementById('modalPayer').style.display='block'"><b>👑</b>Payer</span><span onclick="ouvrirForum()"><b>💬</b>Forum</span><span onclick="ouvrirServiceClient()"><b>🎧</b>Service</span></div>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
- <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script>
 const METIERS=["Électricien","Plombier","Maçon","Menuisier","Mécanicien auto","Mécanicien moto","Coiffeuse","Coiffeur","Couturier","Peintre","Carreleur","Soudeur","Forgeron","Vitrier","Climaticien","Frigoriste","Réparateur téléphone","Informaticien","Photographe","Vidéaste","DJ","Décorateur","Traiteur","Pâtissier","Boulanger","Boucher","Poissonnier","Agriculteur","Éleveur","Jardinier","Chauffeur","Moto-taximan","Déménageur","Femme de ménage","Nounou","Gardien","Agent de sécurité","Technicien TV","Panneaux solaires","Foreur de puits","Vidangeur","Dératiseur","Esthéticienne","Manucure","Maquilleuse","Masseur","Professeur à domicile","Répétiteur","Traducteur","Agent immobilier"];
 const EMOJI={"Électricien":"⚡","Plombier":"🔧","Maçon":"🧱","Menuisier":"🪚","Mécanicien auto":"🚗","Mécanicien moto":"🏍️","Coiffeuse":"💇‍♀️","Coiffeur":"💈","Couturier":"🧵","Peintre":"🎨","Carreleur":"⬜","Soudeur":"🔥","Forgeron":"⚒️","Vitrier":"🪟","Climaticien":"❄️","Frigoriste":"🧊","Réparateur téléphone":"📱","Informaticien":"💻","Photographe":"📸","Vidéaste":"🎥","DJ":"🎧","Décorateur":"🎈","Traiteur":"🍽️","Pâtissier":"🎂","Boulanger":"🥖","Boucher":"🥩","Poissonnier":"🐟","Agriculteur":"🌾","Éleveur":"🐄","Jardinier":"🌿","Chauffeur":"🚕","Moto-taximan":"🛵","Déménageur":"📦","Femme de ménage":"🧹","Nounou":"👶","Gardien":"🛡️","Agent de sécurité":"👮","Technicien TV":"📺","Panneaux solaires":"☀️","Foreur de puits":"💧","Vidangeur":"🚛","Dératiseur":"🐀","Esthéticienne":"💄","Manucure":"💅","Maquilleuse":"🪞","Masseur":"💆","Professeur à domicile":"📚","Répétiteur":"✏️","Traducteur":"🌍","Agent immobilier":"🏠"};
 const COULEURS=["#fef3c7","#dbeafe","#ffedd5","#fce7f3","#dcfce7","#ede9fe"];
 const QUARTIERS=["Akwa","Bonanjo","Bali","Bonapriso","Deïdo","Bonabéri","New Bell","Ndokoti","Bépanda","PK8","PK9","PK10","PK11","PK12","PK13","PK14","PK15","PK16","PK17","PK18","PK19","PK20","PK21","Logbessou","Logpom","Makepe","Bonamoussadi","Kotto","Denver","Ndogpassi","Ndogbong","Cité des Palmiers","Village","Yassa","Japoma","Nyalla","Bassa","Ange Raphaël","Bonendale","Sodiko","Mabanda","Grand Hangar","Bonassama","Bojongo","Akwa Nord","Lendi","Mbanga Bakoko","Ngoma","Youpwe","Bonanloka","Bessengue","Nkololoun","Kassalafam","Brazzaville","Congo","Bonamouang","Bonadikombo","Bonajinje","Bonamatoumbe","Bonambappe","Bonatone","Bonamouti","Bonapongo","Manoka","Dibombari","Bonépoupa"];
-const EMPREINTE_PATRON="07cc6c042fec3d203f376478779ec59a41174d524aeee8c6e8d8d9a3aa488c78",JOUR=86400000,DELAI=5*JOUR;
-// Session locale temporaire : ne constitue PAS une autorisation serveur Firebase.
+const JOUR=86400000,DELAI=5*JOUR;
 let sessionPatron=false;
-async function verifierCodePatron(code){
- if(!code)return false;
- let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code.trim()));
- let hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
- return hex===EMPREINTE_PATRON;
-}
 firebase.initializeApp({apiKey:"AIzaSyDn294-lIm5ilexpQxLVPUUgjHINnTHkXI",authDomain:"tra-tech-49092.firebaseapp.com",databaseURL:"https://tra-tech-49092-default-rtdb.firebaseio.com",projectId:"tra-tech-49092",appId:"1:1034579601514:web:57f707e8c5e553f2160213"});
 const db=firebase.database();
- const UID_PATRON="XiwL3jTmF1aXaMO5xwjyJtzRIM23";
+const UID_PATRON="XiwL3jTmF1aXaMO5xwjyJtzRIM23";
 async function connexionPatron(){
  let user=firebase.auth().currentUser;
- if(user&&user.uid===UID_PATRON)return true;
+ if(user&&user.uid===UID_PATRON){sessionPatron=true;return true;}
  let mdp=prompt("👑 Mot de passe Patron Firebase :");
  if(!mdp)return false;
- try{let r=await firebase.auth().signInWithEmailAndPassword("evrardkt@gmail.com",mdp);return r.user.uid===UID_PATRON;}catch(e){alert("❌ Mot de passe incorrect");return false;}
+ try{let r=await firebase.auth().signInWithEmailAndPassword("evrardkt@gmail.com",mdp);
+ if(r.user.uid===UID_PATRON){sessionPatron=true;return true;}
+ alert("❌ Ce compte n'est pas le Patron");return false;
+ }catch(e){alert("❌ Mot de passe incorrect");return false;}
 }
+firebase.auth().onAuthStateChanged(function(user){
+ sessionPatron=!!(user&&user.uid===UID_PATRON);
+});
 function monIdForum(){let id=localStorage.getItem('tratech_device_id');if(!id){id='tel_'+Date.now()+'_'+Math.floor(Math.random()*100000);localStorage.setItem('tratech_device_id',id);}return id;}
 function payerPremium(o){let m="Ouverture de l'appel "+o+"... Appuie sur Appeler.";let mp=document.getElementById("msgPaiement");if(mp)mp.innerText=m;document.getElementById("msgPaiement2").innerText=m;let mp3=document.getElementById("msgPaiement3");if(mp3)mp3.innerText=m;window.location.href="tel:%23150*1*1*692831581%23";}
 let travailleurs=[],cat="Tous",onlyFav=false,currentPremTel=null,currentWantTel=null,currentDelTel=null;
@@ -372,8 +362,17 @@ function validerDemande(tel){
  });
 }
 function refuserDemande(tel){if(!sessionPatron){alert('⛔ Action réservée au Fondateur.');return;}if(confirm("Refuser cette demande ?"))db.ref('demandesPaiement/'+tel).remove();}
-function ouvrirSuppression(tel){if(!sessionPatron){alert('⛔ Seul le Fondateur peut supprimer un profil.');return;}currentDelTel=tel;let t=travailleurs.find(x=>x.tel===tel);document.getElementById('del-code').value="";document.getElementById('delMsg').innerText="";document.getElementById('delTexte').innerText="Tu veux supprimer "+t.nom+" ? Seul le patron peut le faire. C'est définitif, ses infos seront perdues.";document.getElementById('modalDel').style.display='block';}
-async function confirmerSuppression(){if(!sessionPatron||!(await verifierCodePatron(document.getElementById('del-code').value))){document.getElementById('delMsg').innerText="❌ Mauvais code !";return;}db.ref('travailleurs/'+currentDelTel).remove();fermer('modalDel');}
+async function ouvrirSuppression(tel){
+ if(!(await connexionPatron()))return;
+ currentDelTel=tel;let t=travailleurs.find(x=>x.tel===tel);
+ document.getElementById('delMsg').innerText="";
+ document.getElementById('delTexte').innerText="Tu veux supprimer "+t.nom+" ? C'est définitif, ses infos seront perdues.";
+ document.getElementById('modalDel').style.display='block';
+}
+async function confirmerSuppression(){
+ if(!(await connexionPatron()))return;
+ db.ref('travailleurs/'+currentDelTel).remove();fermer('modalDel');
+}
 function ouvrirPremium(tel){if(bloquerSiExpire())return;currentPremTel=tel;document.getElementById('p-nom').value=travailleurs.find(x=>x.tel===tel).nom;document.getElementById('modalPrem').style.display='block';}
 function ouvrirWant(tel){if(bloquerSiExpire())return;currentWantTel=tel;document.getElementById('modalWant').style.display='block';}
 function envoyerCommande(){let client=document.getElementById('w-client').value.trim()||"Client Tra-tech",msg=document.getElementById('w-msg').value.trim()||"J'ai besoin de toi",t=travailleurs.find(x=>x.tel===currentWantTel);window.location.href="https://wa.me/"+t.tel+"?text="+encodeURIComponent("Bonjour "+t.nom+", je suis "+client+". Je viens de TRA-TECH. Je veux un "+t.metier+" à "+t.quartier+". "+msg);}
@@ -461,13 +460,18 @@ function basculerThemeForum(){localStorage.setItem('tratech_theme',localStorage.
 function appliquerThemeForum(){let s=localStorage.getItem('tratech_theme')==='sombre';
 document.getElementById('popupForum').style.background=s?'#0b141a':'#ece5dd';document.getElementById('listeAvis').style.background=s?'#0b141a':'#ece5dd';
 document.getElementById('barreForum').style.background=s?'#0b141a':'#ece5dd';document.getElementById('btnTheme').textContent=s?'☀️':'🌙';}
-function estFondateur(){return sessionPatron===true;}
+function estFondateur(){
+ let user=firebase.auth().currentUser;
+ return sessionPatron===true||!!(user&&user.uid===UID_PATRON);
+}
 function monNomForum(){let nom=localStorage.getItem('tratech_nom');
 if(!nom||nom==="Anonyme"){nom=prompt("Ton nom pour le Forum ? Après tu ne pourras plus le changer !");
 if(!nom||!nom.trim())nom="Anonyme";nom=nom.trim();localStorage.setItem('tratech_nom',nom);}return nom;}
-async function changerNomForum(){if(!estFondateur()){let code=prompt("Réservé au Fondateur. CODE PATRON :");
-if(await verifierCodePatron(code)){sessionPatron=true;alert("✅ Fondateur reconnu pour cette session.");}else{alert("❌ Code incorrect.");return;}}
-let n=prompt("Fondateur, ton nouveau nom ?");if(n&&n.trim()){localStorage.setItem('tratech_nom',n.trim());afficherAvis(true);}}
+async function changerNomForum(){
+ if(!(await connexionPatron()))return;
+ let n=prompt("Fondateur, ton nouveau nom ?");
+ if(n&&n.trim()){localStorage.setItem('tratech_nom',n.trim());afficherAvis(true);}
+}
 function repondreMessage(nom,message){reponseA={nom,message};let z=document.getElementById('zoneReponse');z.style.display='block';
 z.innerHTML='↩️ Réponse à <b>'+esc(nom)+'</b> : '+esc(message)+' <span onclick="annulerReponse()" style="float:right;cursor:pointer">✕</span>';document.getElementById('forumMessage').focus();}
 function annulerReponse(){reponseA=null;document.getElementById('zoneReponse').style.display='none';}
