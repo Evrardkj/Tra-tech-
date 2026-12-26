@@ -164,6 +164,8 @@ const EMOJI={"Électricien":"⚡","Plombier":"🔧","Maçon":"🧱","Menuisier":
 const COULEURS=["#fef3c7","#dbeafe","#ffedd5","#fce7f3","#dcfce7","#ede9fe"];
 const QUARTIERS=["Akwa","Bonanjo","Bali","Bonapriso","Deïdo","Bonabéri","New Bell","Ndokoti","Bépanda","PK8","PK9","PK10","PK11","PK12","PK13","PK14","PK15","PK16","PK17","PK18","PK19","PK20","PK21","Logbessou","Logpom","Makepe","Bonamoussadi","Kotto","Denver","Ndogpassi","Ndogbong","Cité des Palmiers","Village","Yassa","Japoma","Nyalla","Bassa","Ange Raphaël","Bonendale","Sodiko","Mabanda","Grand Hangar","Bonassama","Bojongo","Akwa Nord","Lendi","Mbanga Bakoko","Ngoma","Youpwe","Bonanloka","Bessengue","Nkololoun","Kassalafam","Brazzaville","Congo","Bonamouang","Bonadikombo","Bonajinje","Bonamatoumbe","Bonambappe","Bonatone","Bonamouti","Bonapongo","Manoka","Dibombari","Bonépoupa"];
 const EMPREINTE_PATRON="07cc6c042fec3d203f376478779ec59a41174d524aeee8c6e8d8d9a3aa488c78",JOUR=86400000,DELAI=5*JOUR;
+// Session locale temporaire : ne constitue PAS une autorisation serveur Firebase.
+let sessionPatron=false;
 async function verifierCodePatron(code){
  if(!code)return false;
  let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code.trim()));
@@ -331,7 +333,8 @@ function demanderValidation(){
 }
 async function ouvrirPatron(){
  let code=prompt("👑 Page Patron. Entre le CODE PATRON :");
- if(!(await verifierCodePatron(code))){alert("❌ Mauvais code");return;}
+ if(!(await verifierCodePatron(code))){sessionPatron=false;alert("❌ Mauvais code");return;}
+ sessionPatron=true;
  document.getElementById('modalPatron').style.display='block';chargerDemandes();chargerCaches();
 }
 function chargerDemandes(){
@@ -351,8 +354,9 @@ function chargerCaches(){
   '<div style="background:#fef2f2;border-radius:12px;padding:12px;margin-top:10px;color:#111"><b>'+esc(t.nom)+'</b> - '+esc(t.metier)+'<br>📱 '+esc(t.tel)+'<button onclick="remettreProfil(\''+t.tel+'\')" style="width:100%;background:#2563eb;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800;margin-top:10px">↩️ Remettre pour 1 mois</button></div>'
  ).join(''):'<p style="text-align:center;color:#64748b;margin-top:10px">Aucun profil caché.</p>';
 }
-function remettreProfil(tel){validerDemande(tel);setTimeout(chargerCaches,800);}
+function remettreProfil(tel){if(!sessionPatron){alert('⛔ Accès réservé au Fondateur.');return;}validerDemande(tel);setTimeout(chargerCaches,800);}
 function validerDemande(tel){
+ if(!sessionPatron){alert('⛔ Action réservée au Fondateur.');return;}
  db.ref('travailleurs/'+tel).once('value',function(snap){
   let t=snap.val()||{},base=Math.max(Date.now(),t.payeJusqua||0),d=new Date(base);d.setMonth(d.getMonth()+1);
   db.ref('travailleurs/'+tel).update({payeJusqua:d.getTime(),dernierPaiement:Date.now()});
@@ -360,9 +364,9 @@ function validerDemande(tel){
   alert("✅ Validé ! Le profil de "+(t.nom||tel)+" est remis pour 1 mois.");
  });
 }
-function refuserDemande(tel){if(confirm("Refuser cette demande ?"))db.ref('demandesPaiement/'+tel).remove();}
-function ouvrirSuppression(tel){currentDelTel=tel;let t=travailleurs.find(x=>x.tel===tel);document.getElementById('del-code').value="";document.getElementById('delMsg').innerText="";document.getElementById('delTexte').innerText="Tu veux supprimer "+t.nom+" ? Seul le patron peut le faire. C'est définitif, ses infos seront perdues.";document.getElementById('modalDel').style.display='block';}
-async function confirmerSuppression(){if(!(await verifierCodePatron(document.getElementById('del-code').value))){document.getElementById('delMsg').innerText="❌ Mauvais code !";return;}db.ref('travailleurs/'+currentDelTel).remove();fermer('modalDel');}
+function refuserDemande(tel){if(!sessionPatron){alert('⛔ Action réservée au Fondateur.');return;}if(confirm("Refuser cette demande ?"))db.ref('demandesPaiement/'+tel).remove();}
+function ouvrirSuppression(tel){if(!sessionPatron){alert('⛔ Seul le Fondateur peut supprimer un profil.');return;}currentDelTel=tel;let t=travailleurs.find(x=>x.tel===tel);document.getElementById('del-code').value="";document.getElementById('delMsg').innerText="";document.getElementById('delTexte').innerText="Tu veux supprimer "+t.nom+" ? Seul le patron peut le faire. C'est définitif, ses infos seront perdues.";document.getElementById('modalDel').style.display='block';}
+async function confirmerSuppression(){if(!sessionPatron||!(await verifierCodePatron(document.getElementById('del-code').value))){document.getElementById('delMsg').innerText="❌ Mauvais code !";return;}db.ref('travailleurs/'+currentDelTel).remove();fermer('modalDel');}
 function ouvrirPremium(tel){if(bloquerSiExpire())return;currentPremTel=tel;document.getElementById('p-nom').value=travailleurs.find(x=>x.tel===tel).nom;document.getElementById('modalPrem').style.display='block';}
 function ouvrirWant(tel){if(bloquerSiExpire())return;currentWantTel=tel;document.getElementById('modalWant').style.display='block';}
 function envoyerCommande(){let client=document.getElementById('w-client').value.trim()||"Client Tra-tech",msg=document.getElementById('w-msg').value.trim()||"J'ai besoin de toi",t=travailleurs.find(x=>x.tel===currentWantTel);window.location.href="https://wa.me/"+t.tel+"?text="+encodeURIComponent("Bonjour "+t.nom+", je suis "+client+". Je viens de TRA-TECH. Je veux un "+t.metier+" à "+t.quartier+". "+msg);}
@@ -392,7 +396,7 @@ try{
   document.getElementById("nombre-en-ligne").textContent=actifs.length;
   document.getElementById("liste-en-ligne").innerHTML=actifs.length?actifs.map(function(v){
    var n=typeof v==="string"?"Visiteur":(v.nom||"Visiteur");
-   return "<div>🟢 "+esc(n)+(n.toLowerCase().includes("evrard")?" 👑 Fondateur":"")+" : en ligne</div>";
+   return "<div>🟢 "+esc(n)+" : en ligne</div>";
   }).join(""):"<div>👤 Personne en ligne.</div>";
   ajusterHaut();
  });
@@ -450,13 +454,12 @@ function basculerThemeForum(){localStorage.setItem('tratech_theme',localStorage.
 function appliquerThemeForum(){let s=localStorage.getItem('tratech_theme')==='sombre';
 document.getElementById('popupForum').style.background=s?'#0b141a':'#ece5dd';document.getElementById('listeAvis').style.background=s?'#0b141a':'#ece5dd';
 document.getElementById('barreForum').style.background=s?'#0b141a':'#ece5dd';document.getElementById('btnTheme').textContent=s?'☀️':'🌙';}
-function estFondateur(){return localStorage.getItem('tratech_fondateur')==='oui';}
+function estFondateur(){return sessionPatron===true;}
 function monNomForum(){let nom=localStorage.getItem('tratech_nom');
 if(!nom||nom==="Anonyme"){nom=prompt("Ton nom pour le Forum ? Après tu ne pourras plus le changer !");
-if(!nom||!nom.trim())nom="Anonyme";nom=nom.trim();localStorage.setItem('tratech_nom',nom);
-if(nom.toLowerCase().includes("evrard"))localStorage.setItem('tratech_fondateur','oui');}return nom;}
+if(!nom||!nom.trim())nom="Anonyme";nom=nom.trim();localStorage.setItem('tratech_nom',nom);}return nom;}
 async function changerNomForum(){if(!estFondateur()){let code=prompt("Réservé au Fondateur. CODE PATRON :");
-if(await verifierCodePatron(code)){localStorage.setItem('tratech_fondateur','oui');alert("✅ Fondateur reconnu !");}else{alert("❌ Ton nom est bloqué.");return;}}
+if(await verifierCodePatron(code)){sessionPatron=true;alert("✅ Fondateur reconnu pour cette session.");}else{alert("❌ Code incorrect.");return;}}
 let n=prompt("Fondateur, ton nouveau nom ?");if(n&&n.trim()){localStorage.setItem('tratech_nom',n.trim());afficherAvis(true);}}
 function repondreMessage(nom,message){reponseA={nom,message};let z=document.getElementById('zoneReponse');z.style.display='block';
 z.innerHTML='↩️ Réponse à <b>'+esc(nom)+'</b> : '+esc(message)+' <span onclick="annulerReponse()" style="float:right;cursor:pointer">✕</span>';document.getElementById('forumMessage').focus();}
@@ -503,7 +506,7 @@ div.innerHTML=entries.map(function(entry){let cle=entry[0],a=entry[1];
 let moi=(a.deviceId&&a.deviceId===monId);
 let fond=moi?(sombre?'#005c4b':'#D7E8FF'):(sombre?'#202c33':'#fff'),texte=sombre?'#e9edef':'#111';
 let cote=moi?'align-self:flex-end;border-top-right-radius:0':'align-self:flex-start;border-top-left-radius:0';
-let badge=(a.nom&&a.nom.toLowerCase().includes("evrard"))?' 👑 Fondateur':'';
+let badge=(a.deviceId&&a.deviceId===monId&&estFondateur())?' 👑 Fondateur':'';
 let cit=a.reponseA?'<div style="background:rgba(0,0,0,.08);border-left:3px solid #2563eb;padding:5px 8px;border-radius:6px;font-size:12px;margin-bottom:5px"><b>'+esc(a.reponseA.nom)+'</b><br>'+esc(a.reponseA.message)+'</div>':'';
 let img=a.image?'<br><img src="'+a.image+'" style="max-width:100%;border-radius:10px;margin-top:5px">':'';
 let aud=a.audio?'<br><audio controls src="'+a.audio+'" style="width:230px;max-width:100%;margin-top:5px"></audio>':'';
