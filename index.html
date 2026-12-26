@@ -545,7 +545,8 @@ async function basculerVocal(){
 }
 function annulerVocal(){vocalAnnule=true;if(enregistrement)mediaRecorder.stop();}
 function supprimerMessage(cle,nomMsg){if(confirm("Supprimer ce message de "+nomMsg+" ?"))db.ref('forum/'+cle).remove();}
-let forumEcoute=false,dernieresEntrees=[];
+let forumEcoute=false,dernieresEntrees=[],forumPrecharge=null;
+memoireLire('forum_messages').then(function(c){forumPrecharge=c||[];});
 function afficherAvis(force){let div=document.getElementById('listeAvis');
 function montrer(entries){dernieresEntrees=entries;let monId=monIdForum(),sombre=localStorage.getItem('tratech_theme')==='sombre';
 if(!entries.length){div.innerHTML='<p style="text-align:center;background:white;padding:10px;border-radius:10px;color:#111">Aucun message. Sois le premier !</p>';return;}
@@ -561,7 +562,7 @@ return '<div style="background:'+fond+';color:'+texte+';max-width:85%;width:fit-
 div.scrollTop=div.scrollHeight;}
 if(force){montrer(dernieresEntrees);return;}if(forumEcoute)return;forumEcoute=true;
 (async function(){
- let cache=await memoireLire('forum_messages')||[];
+ let cache=forumPrecharge||await memoireLire('forum_messages')||[];
  if(cache.length)montrer(cache);
  let dernierTs=cache.length?Math.max.apply(null,cache.map(e=>e[1].timestamp||0)):0;
  let q=dernierTs?db.ref('forum').orderByChild('timestamp').startAfter(dernierTs).limitToLast(100):db.ref('forum').orderByChild('timestamp').limitToLast(100);
