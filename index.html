@@ -50,11 +50,10 @@ html,body{width:100%;overflow-x:hidden!important;touch-action:pan-y}body{backgro
 .save{width:100%;background:#2563eb;color:#fff;border:none;padding:14px;border-radius:14px;font-weight:800;margin-top:16px}
 .close{width:100%;background:#f1f5f9;border:none;padding:11px;border-radius:14px;margin-top:8px}
 .pay-box{background:#eff6ff;border:1px solid #60a5fa;border-radius:14px;padding:12px;font-size:13px;margin-top:12px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;border-top:1px solid #dbe4f0;z-index:20}
-.bottom span{font-size:11px;text-align:center;color:#64748b;cursor:pointer;padding:5px 12px;border-radius:14px}.bottom b{display:block;font-size:20px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:9px 4px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;border-top:1px solid #dbe4f0;z-index:20}
+.bottom span{font-size:10px;text-align:center;color:#64748b;cursor:pointer;padding:5px 7px;border-radius:14px}.bottom b{display:block;font-size:19px}
 .bottom span.actif{background:#eff6ff;color:#2563eb;font-weight:800}
 #alerteAbo{display:none;margin:12px 20px 0;background:#fef2f2;border:1px solid #f87171;color:#7f1d1d;border-radius:14px;padding:12px;font-size:13px;font-weight:700}
-.prem-card{margin:14px 20px 0;background:#fff;border:1px solid #dbe4f0;border-radius:18px;padding:14px;box-shadow:0 3px 14px rgba(15,32,64,.06)}
 body.sombre{background:#0b1220;color:#e9edef}
 body.sombre .top-fixe{background:#0b1220;box-shadow:0 2px 12px rgba(0,0,0,.5)}
 body.sombre .logo,body.sombre .titre{color:#fff}
@@ -63,7 +62,7 @@ body.sombre #enligne-box{background:#17263d;color:#e9edef}
 body.sombre .search-pill{background:#17263d;border-color:#24344d}
 body.sombre .search-pill input{color:#fff}
 body.sombre .quartier-row select{background:#17263d;border-color:#24344d;color:#fff}
-body.sombre .stat,body.sombre .card,body.sombre .prem-card{background:#17263d;border-color:#24344d;box-shadow:none;color:#e9edef}
+body.sombre .stat,body.sombre .card{background:#17263d;border-color:#24344d;box-shadow:none;color:#e9edef}
 body.sombre .stat span,body.sombre .job,body.sombre .loc{color:#94a3b8}
 body.sombre .price{color:#fff}
 body.sombre .cats button{color:#e9edef}
@@ -111,16 +110,24 @@ body.sombre .pay-box{background:#1e3a5f;border-color:#2563eb;color:#e9edef}
 <button onclick="payerPremium('Orange')" style="background:#ff6600;color:#fff;padding:13px;width:100%;border-radius:12px;border:0;font-weight:bold">Payer avec Orange Money</button>
 <p id="msgPaiement3" style="font-size:13px;color:#16a34a;margin-top:8px"></p>
 <button class="close" onclick="fermer('modalRappel')">Fermer</button></div></div>
+<div class="modal" id="modalPayer"><div class="box" style="text-align:center">
+<h2>👑 Payer - 1000 FCFA</h2>
+<p style="font-size:14px">Pour ton <b>abonnement</b> du mois ou pour passer <b>Premium</b> en haut de la liste.<br>Clique sur ton réseau, le code va s'afficher dans Appel, tu appuies juste sur Appeler.</p>
+<button onclick="payerPremium('MTN')" style="background:#ffcc00;color:#000;padding:14px;width:100%;border-radius:12px;border:0;font-weight:bold;margin-bottom:10px;font-size:15px">Payer avec MTN MoMo</button>
+<button onclick="payerPremium('Orange')" style="background:#ff6600;color:#fff;padding:14px;width:100%;border-radius:12px;border:0;font-weight:bold;font-size:15px">Payer avec Orange Money</button>
+<p id="msgPaiement" style="font-size:13px;color:#16a34a;margin-top:8px"></p>
+<label style="text-align:left">Code de transaction reçu par SMS</label>
+<input id="payer-code" placeholder="Ex: OM123456789">
+<button class="save" style="background:#22c55e" onclick="envoyerCodePaiement()">📩 J'AI PAYÉ, ENVOYER AU FONDATEUR</button>
+<p id="payerMsg" style="color:#dc2626;font-weight:800"></p>
+<button class="close" onclick="fermer('modalPayer')">Fermer</button>
+</div></div>
 <div id="alerteAbo"></div>
 
 <div class="search-wrap"><div class="search-pill">🔍 <input id="search" placeholder="Rechercher un métier, un quartier..."></div><button class="filtre-btn" onclick="document.getElementById('quartierFiltre').focus()">🎚️</button></div>
 <div class="quartier-row"><select id="quartierFiltre"></select></div>
 <div class="cats" id="cats"></div>
 <div class="stats"><div class="stat"><b id="total">0</b><span>Travailleurs</span></div><div class="stat"><b id="totalPrem">0</b><span>👑 Premium</span></div><div class="stat"><b>4.9 ★</b><span>Note moyenne</span></div></div>
-<div class="prem-card"><h3>⭐ Passe Premium - 1000 FCFA</h3><p style="font-size:13px;color:#64748b;margin:6px 0">Clique sur ton réseau, le code va s'afficher dans Appel, tu appuies juste sur Appeler.</p>
-<button onclick="payerPremium('MTN')" style="background:#ffcc00;color:#000;padding:12px;width:100%;border-radius:10px;border:0;font-weight:bold;margin-bottom:8px">Payer avec MTN MoMo</button>
-<button onclick="payerPremium('Orange')" style="background:#ff6600;color:#fff;padding:12px;width:100%;border-radius:10px;border:0;font-weight:bold">Payer avec Orange Money</button>
-<p id="msgPaiement" style="font-size:13px;color:#16a34a;margin-top:8px"></p></div>
 <div class="grid" id="list"><p style="text-align:center;padding:20px;color:#64748b">Chargement des travailleurs...</p></div>
 <button class="add-btn" onclick="if(!bloquerSiExpire())document.getElementById('modalAdd').style.display='block'">+ Ajouter Travailleur</button>
 
@@ -142,7 +149,7 @@ body.sombre .pay-box{background:#1e3a5f;border-color:#2563eb;color:#e9edef}
 <div class="modal" id="modalWant"><div class="box"><h2>📩 Je veux ce travailleur</h2><label>Ton nom</label><input id="w-client"><label>Ton message</label><textarea id="w-msg" rows="3"></textarea>
 <button class="save" style="background:#25D366" onclick="envoyerCommande()">Envoyer sur WhatsApp</button><button class="close" onclick="fermer('modalWant')">Fermer</button></div></div>
 
-<div class="bottom"><span class="actif" onclick="onlyFav=false;afficher()"><b>🏠</b>Accueil</span><span onclick="ouvrirRecherche()"><b>🔍</b>Recherche</span><span id="btnFav" onclick="onlyFav=!onlyFav;afficher()"><b>❤️</b>Favoris</span><span onclick="ouvrirForum()"><b>💬</b>Forum</span><span onclick="ouvrirServiceClient()"><b>🎧</b>Service</span></div>
+<div class="bottom"><span class="actif" onclick="onlyFav=false;afficher()"><b>🏠</b>Accueil</span><span onclick="ouvrirRecherche()"><b>🔍</b>Recherche</span><span id="btnFav" onclick="onlyFav=!onlyFav;afficher()"><b>❤️</b>Favoris</span><span onclick="document.getElementById('modalPayer').style.display='block'"><b>👑</b>Payer</span><span onclick="ouvrirForum()"><b>💬</b>Forum</span><span onclick="ouvrirServiceClient()"><b>🎧</b>Service</span></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -155,7 +162,7 @@ const CODE_PATRON="1982",JOUR=86400000,DELAI=5*JOUR;
 firebase.initializeApp({databaseURL:"https://tra-tech-49092-default-rtdb.firebaseio.com"});
 const db=firebase.database();
 function monIdForum(){let id=localStorage.getItem('tratech_device_id');if(!id){id='tel_'+Date.now()+'_'+Math.floor(Math.random()*100000);localStorage.setItem('tratech_device_id',id);}return id;}
-function payerPremium(o){let m="Ouverture de l'appel "+o+"... Appuie sur Appeler.";document.getElementById("msgPaiement").innerText=m;document.getElementById("msgPaiement2").innerText=m;let mp3=document.getElementById("msgPaiement3");if(mp3)mp3.innerText=m;window.location.href="tel:%23150*1*1*692831581%23";}
+function payerPremium(o){let m="Ouverture de l'appel "+o+"... Appuie sur Appeler.";let mp=document.getElementById("msgPaiement");if(mp)mp.innerText=m;document.getElementById("msgPaiement2").innerText=m;let mp3=document.getElementById("msgPaiement3");if(mp3)mp3.innerText=m;window.location.href="tel:%23150*1*1*692831581%23";}
 let travailleurs=[],cat="Tous",onlyFav=false,currentPremTel=null,currentWantTel=null,currentDelTel=null;
 let favoris=JSON.parse(localStorage.getItem('tratech_favoris')||'[]');
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -268,6 +275,16 @@ function ajouter(){
    document.getElementById('search').value="";document.getElementById('quartierFiltre').value="Tous quartiers";
    alert("✅ Profil ajouté ! Tu as 2 mois gratuits. Tu as maintenant accès au Forum.");});
  });
+}
+function envoyerCodePaiement(){
+ let code=document.getElementById('payer-code').value.trim(),monTel=localStorage.getItem('tratech_mon_tel');
+ let moi=travailleurs.find(t=>t.tel===monTel);
+ if(!moi){document.getElementById('payerMsg').innerText="⚠️ Ajoute d'abord ton profil de travailleur, après tu pourras payer.";return;}
+ if(code.length<6){document.getElementById('payerMsg').innerText="⚠️ Mets le vrai code de transaction reçu par SMS";return;}
+ db.ref('demandesPaiement/'+monTel).set({tel:monTel,nom:moi.nom,code:code,date:Date.now()});
+ document.getElementById('payerMsg').style.color='#16a34a';
+ document.getElementById('payerMsg').innerText="✅ Demande envoyée ! En attente de validation du Fondateur...";
+ window.open("https://wa.me/237692831581?text="+encodeURIComponent("💰 PAIEMENT TRA-TECH\nNom: "+moi.nom+"\nNuméro: "+monTel+"\nCode transaction: "+code+"\nMontant: 1000 FCFA\nFondateur, valide stp."),"_blank");
 }
 function demanderValidation(){
  let code=document.getElementById('abo-code').value.trim(),monTel=localStorage.getItem('tratech_mon_tel');
