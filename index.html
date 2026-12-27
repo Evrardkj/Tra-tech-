@@ -514,24 +514,6 @@ function annulerReponse(){reponseA=null;document.getElementById('zoneReponse').s
 function publierAvis(){let msg=document.getElementById('forumMessage').value.trim();if(!msg)return;
 let avis={nom:monNomForum(),message:msg,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()};
 if(reponseA)avis.reponseA=reponseA;db.ref('forum').push(avis);document.getElementById('forumMessage').value='';annulerReponse();}
-function chargerConvertisseurHEIC(){
- return new Promise(function(resolve,reject){
-  if(window.heic2any){resolve(window.heic2any);return;}
-  let ancien=document.querySelector('script[data-heic2any]');
-  if(ancien){
-   ancien.addEventListener('load',function(){window.heic2any?resolve(window.heic2any):reject(new Error('heic2any indisponible'));},{once:true});
-   ancien.addEventListener('error',function(){reject(new Error('Chargement du convertisseur impossible'));},{once:true});
-   return;
-  }
-  let script=document.createElement('script');
-  script.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
-  script.async=true;
-  script.dataset.heic2any='1';
-  script.onload=function(){window.heic2any?resolve(window.heic2any):reject(new Error('Convertisseur HEIC indisponible'));};
-  script.onerror=function(){reject(new Error('Impossible de charger le convertisseur HEIC'));};
-  document.head.appendChild(script);
- });
-}
 function ouvrirImageForum(blob){
  return new Promise(function(resolve,reject){
   if('createImageBitmap' in window){
@@ -552,9 +534,6 @@ function ouvrirImageForum(blob){
 async function envoyerPhotoForum(input){
  let file=input.files&&input.files[0];
  if(!file)return;
- let nom=(file.name||'').toLowerCase();
- let type=(file.type||'').toLowerCase();
- let estHEIC=/\.hei[cf]$/.test(nom)||type.indexOf('heic')!==-1||type.indexOf('heif')!==-1;
  let statut=document.getElementById('statutPhotoForum');
  if(!statut){
   statut=document.createElement('div');
@@ -562,32 +541,49 @@ async function envoyerPhotoForum(input){
   statut.style.cssText='font-size:12px;color:#64748b;text-align:center;padding:3px 8px';
   document.getElementById('barreForum').insertAdjacentElement('beforebegin',statut);
  }
- statut.textContent='📷 Préparation de la photo…';
  try{
-  let image=null;
-  // Priorité au décodage natif du téléphone : aucun convertisseur à télécharger.
-  try{image=await ouvrirImageForum(file);}catch(nativeError){
-   if(!estHEIC)throw nativeError;
-   // Seulement si le navigateur ne sait pas lire le HEIC, utiliser le convertisseur de secours.
-   statut.textContent='📷 Conversion de la photo…';
-   let convertir=await chargerConvertisseurHEIC();
-   let convertie=await convertir({blob:file,toType:'image/jpeg',quality:0.82});
-   if(Array.isArray(convertie))convertie=convertie[0];
-   image=await ouvrirImageForum(convertie);
+  // Demande au décodeur natif de réduire l'image dès le décodage.
+  statut.textContent='📷 Préparation de la photo…';
+  let image;
+  if('createImageBitmap' in window){
+   try{
+    image=await createImageBitmap(file,{resizeWidth:200,resizeQuality:'low'});
+   }catch(e){
+    image=await ouvrirImageForum(file);
+   }
+  }else{
+   image=await ouvrirImageForum(file);
   }
   let largeur=image.width||image.naturalWidth;
   let hauteur=image.height||image.naturalHeight;
   if(!largeur||!hauteur)throw new Error('Dimensions photo invalides');
-  let ratio=Math.min(1,150/Math.max(largeur,hauteur));
+
+  // Si le navigateur n'a pas pu réduire pendant le décodage, réduction locale.
+  let ratio=Math.min(1,200/Math.max(largeur,hauteur));
   let canvas=document.createElement('canvas');
   canvas.width=Math.max(1,Math.round(largeur*ratio));
   canvas.height=Math.max(1,Math.round(hauteur*ratio));
   let contexte=canvas.getContext('2d',{alpha:false});
+  if(!contexte)throw new Error('Canvas indisponible');
   contexte.drawImage(image,0,0,canvas.width,canvas.height);
   if(image.close)image.close();
-  // JPEG léger pour un envoi rapide, tout en conservant le format de données du Forum.
-  let photo=canvas.toDataURL('image/jpeg',0.72);
+
+  // Export JPEG effectué localement par le navigateur, sans bibliothèque externe.
+  let blob=await new Promise(function(resolve,reject){
+   canvas.toBlob(function(result){
+    if(result)resolve(result);
+    else reject(new Error('Compression JPEG impossible'));
+   },'image/jpeg',0.72);
+  });
+
   statut.textContent='⬆️ Envoi…';
+  let photo=await new Promise(function(resolve,reject){
+   let reader=new FileReader();
+   reader.onload=function(){resolve(reader.result);};
+   reader.onerror=function(){reject(new Error('Lecture du fichier compressé impossible'));};
+   reader.readAsDataURL(blob);
+  });
+
   await db.ref('forum').push({
    nom:monNomForum(),
    message:"📷 Photo",
@@ -600,11 +596,9 @@ async function envoyerPhotoForum(input){
   statut.textContent='✓ Photo envoyée';
   setTimeout(function(){if(statut)statut.textContent='';},1800);
  }catch(e){
-  console.error("Erreur photo forum:",e);
+  console.error("Erreur photo forum (décodage natif):",e);
   statut.textContent='';
-  alert(estHEIC
-   ?"⚠️ Ton navigateur ne lit pas cette photo HEIC. Vérifie Internet pour charger le convertisseur, puis réessaie."
-   :"⚠️ Cette photo ne peut pas être ouverte. Essaie de l'enregistrer en JPG ou PNG puis renvoie-la.");
+  alert("⚠️ Le navigateur de ton téléphone ne peut pas lire ce format de photo. Essaie de choisir la version JPG depuis ta galerie.");
   input.value='';
  }
 }
@@ -648,7 +642,7 @@ let fond=moi?(sombre?'#005c4b':'#D7E8FF'):(sombre?'#202c33':'#fff'),texte=sombre
 let cote=moi?'align-self:flex-end;border-top-right-radius:0':'align-self:flex-start;border-top-left-radius:0';
 let badge=(a.deviceId&&a.deviceId===monId&&estFondateur())?' 👑 Fondateur':'';
 let cit=a.reponseA?'<div style="background:rgba(0,0,0,.08);border-left:3px solid #2563eb;padding:5px 8px;border-radius:6px;font-size:12px;margin-bottom:5px"><b>'+esc(a.reponseA.nom)+'</b><br>'+esc(a.reponseA.message)+'</div>':'';
-let img=a.image?'<br><img src="'+a.image+'" loading="lazy" style="width:150px;height:150px;max-width:100%;object-fit:contain;border-radius:10px;margin-top:8px;display:block">':'';
+let img=a.image?'<br><img src="'+a.image+'" loading="lazy" style="width:200px;height:200px;max-width:100%;object-fit:contain;border-radius:10px;margin-top:8px;display:block">':'';
 let aud=a.audio?'<br><audio controls src="'+a.audio+'" style="width:1900px;max-width:100%;margin-top:6px"></audio>':'';
 return '<div style="background:'+fond+';color:'+texte+';max-width:85%;width:fit-content;padding:8px 10px;border-radius:12px;margin-bottom:8px;overflow-wrap:break-word;'+cote+'"><b style="font-size:13px;color:#53bdeb">'+esc(a.nom)+badge+'</b>'+cit+'<p style="margin:5px 0;font-size:14px">'+esc(a.message||'')+'</p>'+img+aud+'<div style="text-align:right;font-size:11px;color:#8696a0">'+esc(a.date||'')+(moi?' ✓✓':'')+'</div><div style="display:flex;gap:12px;justify-content:flex-end"><span onclick="repondreMessage(\''+esc(a.nom).replace(/'/g,"\\'")+'\',\''+esc(a.message||'').replace(/'/g,"\\'")+'\')" style="font-size:11px;color:#2563eb;cursor:pointer">↩️ Répondre</span>'+((moi||estFondateur())?'<span onclick="supprimerMessage(\''+cle+'\',\''+esc(a.nom).replace(/'/g,"\\'")+'\')" style="font-size:11px;color:red;cursor:pointer">🗑️ Supprimer</span>':'')+'</div></div>';}).join('');
 div.scrollTop=div.scrollHeight;}
