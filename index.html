@@ -471,7 +471,7 @@ try{
 <button onclick="publierAvis()" style="background:#2563eb;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:22px;flex-shrink:0">➤</button></div></div>
 <script>
 let reponseA=null;
-let streamVocal=null,preparationVocal=false;
+let streamVocal=null,preparationVocal=false,contexteAudioVocal=null;
 function ouvrirServiceClient(){if(bloquerSiExpire())return;document.getElementById('popupService').style.display='block';}
 function envoyerServiceClient(){let msg=document.getElementById('scMessage').value;if(!msg){alert('Écris ta difficulté stp');return;}
 window.open("https://wa.me/237692831581?text="+encodeURIComponent("🎧 SERVICE CLIENT TRA-TECH\nNom: "+document.getElementById('scNom').value+"\nTel: "+document.getElementById('scTel').value+"\nProblème: "+document.getElementById('scType').value+"\nMessage: "+msg),"_blank");
@@ -661,14 +661,28 @@ async function basculerVocal(){
  preparationVocal=true;
  btn.textContent='⏳';btn.style.background='#f59e0b';
  try{
-  streamVocal=await navigator.mediaDevices.getUserMedia({audio:true});
+  streamVocal=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  let streamEnregistrement=streamVocal;
+  try{
+   contexteAudioVocal=new (window.AudioContext||window.webkitAudioContext)();
+   await contexteAudioVocal.resume();
+   let source=contexteAudioVocal.createMediaStreamSource(streamVocal);
+   let coupeBasses=contexteAudioVocal.createBiquadFilter();
+   coupeBasses.type='highpass';coupeBasses.frequency.value=150;
+   let volume=contexteAudioVocal.createGain();
+   volume.gain.value=1.8;
+   let destination=contexteAudioVocal.createMediaStreamDestination();
+   source.connect(coupeBasses);coupeBasses.connect(volume);volume.connect(destination);
+   streamEnregistrement=destination.stream;
+  }catch(e){contexteAudioVocal=null;}
   chunksVocal=[];
-  mediaRecorder=new MediaRecorder(streamVocal);
+  mediaRecorder=new MediaRecorder(streamEnregistrement);
   mediaRecorder.ondataavailable=function(e){chunksVocal.push(e.data);};
   mediaRecorder.onstop=function(){
    enregistrement=false;btn.textContent='🎤';btn.style.background='#25D366';
    document.getElementById('btnAnnulerVocal').style.display='none';
    if(streamVocal){streamVocal.getTracks().forEach(t=>t.stop());streamVocal=null;}
+   if(contexteAudioVocal){contexteAudioVocal.close();contexteAudioVocal=null;}
    if(vocalAnnule){vocalAnnule=false;return;}
    let duree=Math.round((Date.now()-debutVocal)/1000);
    if(duree<1)return;
