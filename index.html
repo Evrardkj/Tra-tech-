@@ -488,6 +488,7 @@ function ouvrirForum(){
 }
 function fermerForum(){document.getElementById('popupForum').style.display='none';}
 db.ref('forum').orderByChild('timestamp').limitToLast(1).on('value',function(snap){
+ alert("Test photo : "+c.width+"x"+c.height+" - taille "+photo.length);
  let data=snap.val();if(!data)return;
  let dernier=Object.values(data)[0];
  let vu=parseInt(localStorage.getItem('tratech_forum_vu')||'0');
