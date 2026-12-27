@@ -484,7 +484,7 @@ function ouvrirForum(){
   alert("🔒 Le Forum est réservé aux travailleurs inscrits sur TRA-TECH.\n\nAjoute d'abord ton profil de travailleur, c'est gratuit pendant 2 mois, et après tu auras accès au Forum et aux opportunités.");
   document.getElementById('modalAdd').style.display='block';return;
  }
- document.getElementById('popupForum').style.display='flex';appliquerThemeForum();afficherAvis();localStorage.setItem('tratech_forum_vu',Date.now());if(!rappelAboActif)document.getElementById('pointNotif').style.display='none';
+ nettoyerForum();document.getElementById('popupForum').style.display='flex';appliquerThemeForum();afficherAvis();localStorage.setItem('tratech_forum_vu',Date.now());if(!rappelAboActif)document.getElementById('pointNotif').style.display='none';
 }
 function fermerForum(){document.getElementById('popupForum').style.display='none';}
   
@@ -692,6 +692,25 @@ async function basculerVocal(){
 function annulerVocal(){vocalAnnule=true;if(enregistrement)mediaRecorder.stop();}
 function supprimerMessage(cle,nomMsg){if(confirm("Supprimer ce message de "+nomMsg+" ?"))db.ref('forum/'+cle).remove();}
 let forumEcoute=false,dernieresEntrees=[],forumPrecharge=null;
+ let nettoyageFait=false;
+function dateCle(cle){
+ let chars='-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+ let t=0;
+ for(let i=0;i<8;i++)t=t*64+chars.indexOf(cle[i]);
+ return t;
+}
+async function nettoyerForum(){
+ if(nettoyageFait)return;
+ nettoyageFait=true;
+ let limite=Date.now()-86400000;
+ try{
+  let rep=await fetch('https://tra-tech-49092-default-rtdb.firebaseio.com/forum.json?shallow=true');
+  let cles=await rep.json()||{};
+  Object.keys(cles).forEach(function(cle){
+   if(dateCle(cle)<limite)db.ref('forum/'+cle).remove();
+  });
+ }catch(e){}
+}
 memoireLire('forum_messages').then(function(c){forumPrecharge=c||[];});
 function afficherAvis(force){let div=document.getElementById('listeAvis');
 function montrer(entries){dernieresEntrees=entries;let monId=monIdForum(),sombre=localStorage.getItem('tratech_theme')==='sombre';
@@ -708,10 +727,10 @@ return '<div style="background:'+fond+';color:'+texte+';max-width:85%;width:fit-
 div.scrollTop=div.scrollHeight;}
 if(force){montrer(dernieresEntrees);return;}if(forumEcoute)return;forumEcoute=true;
 (async function(){
- let cache=forumPrecharge||await memoireLire('forum_messages')||[];
+ let cache=(forumPrecharge||await memoireLire('forum_messages')||[]).filter(e=>(e[1].timestamp||0)>=Date.now()-86400000);
  if(cache.length)montrer(cache);
  let dernierTs=cache.length?Math.max.apply(null,cache.map(e=>e[1].timestamp||0)):0;
- let q=dernierTs?db.ref('forum').orderByChild('timestamp').startAfter(dernierTs).limitToLast(100):db.ref('forum').orderByChild('timestamp').limitToLast(100);
+ let q=db.ref('forum').orderByChild('timestamp').startAt(Math.max(Date.now()-86400000,dernierTs+1)).limitToLast(100);
  q.on('child_added',function(snap){
   if(!cache.some(e=>e[0]===snap.key))cache.push([snap.key,snap.val()]);
   cache=cache.slice(-100);montrer(cache);memoireEcrire('forum_messages',cache);
