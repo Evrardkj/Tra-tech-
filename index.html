@@ -661,16 +661,15 @@ async function basculerVocal(){
  preparationVocal=true;
  btn.textContent='⏳';btn.style.background='#f59e0b';
  try{
-  if(!streamVocal||!streamVocal.active){
-   streamVocal=await navigator.mediaDevices.getUserMedia({audio:true});
-  }
+  streamVocal=await navigator.mediaDevices.getUserMedia({audio:true});
   chunksVocal=[];
-  try{mediaRecorder=new MediaRecorder(streamVocal,{audioBitsPerSecond:64000});}
+  try{mediaRecorder=new MediaRecorder(streamVocal,{audioBitsPerSecond:80000});}
   catch(e){mediaRecorder=new MediaRecorder(streamVocal);}
   mediaRecorder.ondataavailable=function(e){chunksVocal.push(e.data);};
   mediaRecorder.onstop=function(){
    enregistrement=false;btn.textContent='🎤';btn.style.background='#25D366';
    document.getElementById('btnAnnulerVocal').style.display='none';
+   if(streamVocal){streamVocal.getTracks().forEach(t=>t.stop());streamVocal=null;}
    if(vocalAnnule){vocalAnnule=false;return;}
    let duree=Math.round((Date.now()-debutVocal)/1000);
    if(duree<1)return;
