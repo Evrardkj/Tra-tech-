@@ -547,6 +547,7 @@ function chargerConvertisseurHEIC(){
   script.onload=function(){window.heic2any?resolve(window.heic2any):reject(new Error('Convertisseur indisponible'));};
   script.onerror=function(){reject(new Error('Téléchargement du convertisseur impossible'));};
   document.head.appendChild(script);
+  });
 }
 async function envoyerPhotoForum(input){
  let file=input.files&&input.files[0];
