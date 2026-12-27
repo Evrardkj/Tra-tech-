@@ -301,7 +301,7 @@ function lirePhoto(cb){
  if(!file){cb('');return;}
  let img=new Image(),r=new FileReader();
  r.onload=function(e){img.onload=function(){
-  let c=document.createElement('canvas'),taille=150;c.width=taille;c.height=taille;
+  let c=document.createElement('canvas'),taille=95;c.width=taille;c.height=taille;
   let cote=Math.min(img.width,img.height);
   c.getContext('2d').drawImage(img,(img.width-cote)/2,(img.height-cote)/2,cote,cote,0,0,taille,taille);
   cb(c.toDataURL('image/jpeg',0.75));
