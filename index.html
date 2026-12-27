@@ -525,7 +525,7 @@ function bougerZoom(e,img){
  let x=Math.max(-150,Math.min(150,e.touches[0].clientX-img.dataset.departX));
  let y=Math.max(-150,Math.min(150,e.touches[0].clientY-img.dataset.departY));
  img.dataset.x=x;img.dataset.y=y;
- img.style.transform='scale(2.5) translate('+x/2.5+'px,'+y/2.5+'px)';
+ img.style.transform='translateZ(0) scale(2.5) translate('+x/2.5+'px,'+y/2.5+'px)';
 }
 function finZoom(e,img){
  let touch=e.changedTouches[0];
@@ -534,14 +534,14 @@ function finZoom(e,img){
  e.preventDefault();
  if(img.dataset.zoom==='1'){
   img.dataset.zoom='0';
-  img.style.transform='scale(1) translate(0,0)';
+  img.style.transform='translateZ(0) scale(1) translate(0,0)';
   img.style.touchAction='pan-y';
   img.dataset.x=0;img.dataset.y=0;
  }else{
   img.dataset.zoom='1';
   let r=img.getBoundingClientRect();
   img.style.transformOrigin=((touch.clientX-r.left)/r.width*100)+'% '+((touch.clientY-r.top)/r.height*100)+'%';
-  img.style.transform='scale(2.5)';
+  img.style.transform='translateZ(0) scale(2.5)';
   img.style.touchAction='none';
  }
 }
