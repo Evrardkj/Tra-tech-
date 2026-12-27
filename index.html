@@ -514,19 +514,55 @@ function annulerReponse(){reponseA=null;document.getElementById('zoneReponse').s
 function publierAvis(){let msg=document.getElementById('forumMessage').value.trim();if(!msg)return;
 let avis={nom:monNomForum(),message:msg,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()};
 if(reponseA)avis.reponseA=reponseA;db.ref('forum').push(avis);document.getElementById('forumMessage').value='';annulerReponse();}
-function envoyerPhotoForum(input){
- let file=input.files[0];if(!file)return;
- let img=new Image(),r=new FileReader();
- r.onload=function(e){img.onload=function(){
-  let c=document.createElement('canvas');
-  let ratio=Math.min(1,300/img.width);
-  c.width=img.width*ratio;c.height=img.height*ratio;
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  let photo=c.toDataURL('image/jpeg',0.75);
-  db.ref('forum').push({nom:monNomForum(),message:"📷 Photo",image:photo,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()});
+async function envoyerPhotoForum(input){
+ let file=input.files&&input.files[0];
+ if(!file)return;
+ if(!file.type || !file.type.startsWith('image/')){
+  alert("⚠️ Choisis une photo.");
   input.value='';
- };img.src=e.target.result;};
- r.readAsDataURL(file);
+  return;
+ }
+ try{
+  // Décodage natif rapide, puis réduction du plus grand côté à 150 pixels.
+  // L'envoi se fait automatiquement, sans aperçu ni étape supplémentaire.
+  let bitmap;
+  if('createImageBitmap' in window){
+   bitmap=await createImageBitmap(file);
+  }else{
+   bitmap=await new Promise(function(resolve,reject){
+    let img=new Image(),url=URL.createObjectURL(file);
+    img.onload=function(){URL.revokeObjectURL(url);resolve(img);};
+    img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('format'));};
+    img.src=url;
+   });
+  }
+  let largeur=bitmap.width,hauteur=bitmap.height;
+  let ratio=Math.min(1,150/Math.max(largeur,hauteur));
+  let c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(largeur*ratio));
+  c.height=Math.max(1,Math.round(hauteur*ratio));
+  let ctx=c.getContext('2d',{alpha:false});
+  ctx.drawImage(bitmap,0,0,c.width,c.height);
+  if(bitmap.close)bitmap.close();
+  let photo=c.toDataURL('image/jpeg',0.72);
+  db.ref('forum').push({
+   nom:monNomForum(),
+   message:"📷 Photo",
+   image:photo,
+   deviceId:monIdForum(),
+   date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),
+   timestamp:Date.now()
+  }).then(function(){
+   input.value='';
+  }).catch(function(){
+   alert("❌ Envoi impossible. Vérifie ta connexion puis réessaie.");
+   input.value='';
+  });
+ }catch(e){
+  console.error("Erreur photo forum:",e);
+  alert("⚠️ Cette photo ne peut pas être ouverte par ton navigateur. Ouvre-la dans ta galerie et renvoie-la en JPG ou PNG.");
+  input.value='';
+ }
 }
 let mediaRecorder=null,chunksVocal=[],enregistrement=false,debutVocal=0,vocalAnnule=false;
 async function basculerVocal(){
@@ -568,7 +604,7 @@ let fond=moi?(sombre?'#005c4b':'#D7E8FF'):(sombre?'#202c33':'#fff'),texte=sombre
 let cote=moi?'align-self:flex-end;border-top-right-radius:0':'align-self:flex-start;border-top-left-radius:0';
 let badge=(a.deviceId&&a.deviceId===monId&&estFondateur())?' 👑 Fondateur':'';
 let cit=a.reponseA?'<div style="background:rgba(0,0,0,.08);border-left:3px solid #2563eb;padding:5px 8px;border-radius:6px;font-size:12px;margin-bottom:5px"><b>'+esc(a.reponseA.nom)+'</b><br>'+esc(a.reponseA.message)+'</div>':'';
-let img=a.image?'<br><img src="'+a.image+'" style="width:200px;max-width:100%;border-radius:10px;margin-top:8px;display:block">':'';
+let img=a.image?'<br><img src="'+a.image+'" loading="lazy" style="width:150px;height:150px;max-width:100%;object-fit:contain;border-radius:10px;margin-top:8px;display:block">':'';
 let aud=a.audio?'<br><audio controls src="'+a.audio+'" style="width:1900px;max-width:100%;margin-top:6px"></audio>':'';
 return '<div style="background:'+fond+';color:'+texte+';max-width:85%;width:fit-content;padding:8px 10px;border-radius:12px;margin-bottom:8px;overflow-wrap:break-word;'+cote+'"><b style="font-size:13px;color:#53bdeb">'+esc(a.nom)+badge+'</b>'+cit+'<p style="margin:5px 0;font-size:14px">'+esc(a.message||'')+'</p>'+img+aud+'<div style="text-align:right;font-size:11px;color:#8696a0">'+esc(a.date||'')+(moi?' ✓✓':'')+'</div><div style="display:flex;gap:12px;justify-content:flex-end"><span onclick="repondreMessage(\''+esc(a.nom).replace(/'/g,"\\'")+'\',\''+esc(a.message||'').replace(/'/g,"\\'")+'\')" style="font-size:11px;color:#2563eb;cursor:pointer">↩️ Répondre</span>'+((moi||estFondateur())?'<span onclick="supprimerMessage(\''+cle+'\',\''+esc(a.nom).replace(/'/g,"\\'")+'\')" style="font-size:11px;color:red;cursor:pointer">🗑️ Supprimer</span>':'')+'</div></div>';}).join('');
 div.scrollTop=div.scrollHeight;}
