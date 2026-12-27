@@ -531,6 +531,23 @@ function ouvrirImageForum(blob){
   }
  });
 }
+function chargerConvertisseurHEIC(){
+ return new Promise(function(resolve,reject){
+  if(window.heic2any){resolve(window.heic2any);return;}
+  let script=document.querySelector('script[data-heic2any]');
+  if(script){
+   script.addEventListener('load',function(){window.heic2any?resolve(window.heic2any):reject(new Error('Convertisseur indisponible'));},{once:true});
+   script.addEventListener('error',function(){reject(new Error('Chargement impossible'));},{once:true});
+   return;
+  }
+  script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+  script.async=true;
+  script.dataset.heic2any='1';
+  script.onload=function(){window.heic2any?resolve(window.heic2any):reject(new Error('Convertisseur indisponible'));};
+  script.onerror=function(){reject(new Error('Téléchargement du convertisseur impossible'));};
+  document.head.appendChild(script);
+}
 async function envoyerPhotoForum(input){
  let file=input.files&&input.files[0];
  if(!file)return;
@@ -545,14 +562,23 @@ async function envoyerPhotoForum(input){
   // Demande au décodeur natif de réduire l'image dès le décodage.
   statut.textContent='📷 Préparation de la photo…';
   let image;
-  if('createImageBitmap' in window){
-   try{
+  let nom=(file.name||'').toLowerCase();
+  let type=(file.type||'').toLowerCase();
+  let estHEIC=/\.hei[cf]$/.test(nom)||type.indexOf('heic')!==-1||type.indexOf('heif')!==-1;
+  try{
+   if('createImageBitmap' in window){
     image=await createImageBitmap(file,{resizeWidth:200,resizeQuality:'low'});
-   }catch(e){
+   }else{
     image=await ouvrirImageForum(file);
    }
-  }else{
-   image=await ouvrirImageForum(file);
+  }catch(erreurNative){
+   // Le secours HEIC ne se charge que si le décodage natif échoue.
+   if(!estHEIC)throw erreurNative;
+   statut.textContent='📷 Conversion HEIC…';
+   let convertir=await chargerConvertisseurHEIC();
+   let convertie=await convertir({blob:file,toType:'image/jpeg',quality:0.82});
+   if(Array.isArray(convertie))convertie=convertie[0];
+   image=await ouvrirImageForum(convertie);
   }
   let largeur=image.width||image.naturalWidth;
   let hauteur=image.height||image.naturalHeight;
@@ -596,9 +622,9 @@ async function envoyerPhotoForum(input){
   statut.textContent='✓ Photo envoyée';
   setTimeout(function(){if(statut)statut.textContent='';},1800);
  }catch(e){
-  console.error("Erreur photo forum (décodage natif):",e);
+  console.error("Erreur photo forum:",e);
   statut.textContent='';
-  alert("⚠️ Le navigateur de ton téléphone ne peut pas lire ce format de photo. Essaie de choisir la version JPG depuis ta galerie.");
+  alert("⚠️ Impossible de lire cette photo. Vérifie ta connexion Internet pour le convertisseur HEIC, ou choisis une version JPG.");
   input.value='';
  }
 }
