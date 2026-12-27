@@ -471,6 +471,7 @@ try{
 <button onclick="publierAvis()" style="background:#2563eb;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:22px;flex-shrink:0">➤</button></div></div>
 <script>
 let reponseA=null;
+let streamVocal=null,preparationVocal=false;
 function ouvrirServiceClient(){if(bloquerSiExpire())return;document.getElementById('popupService').style.display='block';}
 function envoyerServiceClient(){let msg=document.getElementById('scMessage').value;if(!msg){alert('Écris ta difficulté stp');return;}
 window.open("https://wa.me/237692831581?text="+encodeURIComponent("🎧 SERVICE CLIENT TRA-TECH\nNom: "+document.getElementById('scNom').value+"\nTel: "+document.getElementById('scTel').value+"\nProblème: "+document.getElementById('scType').value+"\nMessage: "+msg),"_blank");
@@ -485,7 +486,7 @@ function ouvrirForum(){
  }
  nettoyerForum();document.getElementById('popupForum').style.display='flex';appliquerThemeForum();afficherAvis();localStorage.setItem('tratech_forum_vu',Date.now());if(!rappelAboActif)document.getElementById('pointNotif').style.display='none';
 }
-function fermerForum(){document.getElementById('popupForum').style.display='none';}
+function fermerForum(){document.getElementById('popupForum').style.display='none';if(streamVocal&&!enregistrement){streamVocal.getTracks().forEach(t=>t.stop());streamVocal=null;}}
 function debutZoom(e,img){
  img.dataset.tapeX=e.touches[0].clientX;
  img.dataset.tapeY=e.touches[0].clientY;
@@ -656,16 +657,20 @@ let mediaRecorder=null,chunksVocal=[],enregistrement=false,debutVocal=0,vocalAnn
 async function basculerVocal(){
  let btn=document.getElementById('btnVocal');
  if(enregistrement){mediaRecorder.stop();return;}
+ if(preparationVocal)return;
+ preparationVocal=true;
+ btn.textContent='⏳';btn.style.background='#f59e0b';
  try{
-  let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(!streamVocal||!streamVocal.active){
+   streamVocal=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  }
   chunksVocal=[];
-  try{mediaRecorder=new MediaRecorder(stream,{audioBitsPerSecond:24000});}
-  catch(e){mediaRecorder=new MediaRecorder(stream);}
+  try{mediaRecorder=new MediaRecorder(streamVocal,{audioBitsPerSecond:48000});}
+  catch(e){mediaRecorder=new MediaRecorder(streamVocal);}
   mediaRecorder.ondataavailable=function(e){chunksVocal.push(e.data);};
   mediaRecorder.onstop=function(){
    enregistrement=false;btn.textContent='🎤';btn.style.background='#25D366';
    document.getElementById('btnAnnulerVocal').style.display='none';
-   stream.getTracks().forEach(t=>t.stop());
    if(vocalAnnule){vocalAnnule=false;return;}
    let duree=Math.round((Date.now()-debutVocal)/1000);
    if(duree<1)return;
@@ -679,7 +684,8 @@ async function basculerVocal(){
   btn.textContent='⏹️';btn.style.background='#dc2626';
   document.getElementById('btnAnnulerVocal').style.display='block';
   setTimeout(function(){if(enregistrement)mediaRecorder.stop();},60000);
- }catch(e){alert("⚠️ Autorise le micro pour envoyer un vocal.");}
+ }catch(e){btn.textContent='🎤';btn.style.background='#25D366';alert("⚠️ Autorise le micro pour envoyer un vocal.");}
+ preparationVocal=false;
 }
 function annulerVocal(){vocalAnnule=true;if(enregistrement)mediaRecorder.stop();}
 function supprimerMessage(cle,nomMsg){if(confirm("Supprimer ce message de "+nomMsg+" ?"))db.ref('forum/'+cle).remove();}
