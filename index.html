@@ -601,7 +601,7 @@ async function envoyerPhotoForum(input){
   let estHEIC=/\.hei[cf]$/.test(nom)||type.indexOf('heic')!==-1||type.indexOf('heif')!==-1;
   try{
    if('createImageBitmap' in window){
-    image=await createImageBitmap(file,{resizeWidth:310,resizeQuality:'low'});
+    image=await createImageBitmap(file,{resizeWidth:500,resizeQuality:'high'});
    }else{
     image=await ouvrirImageForum(file);
    }
@@ -619,7 +619,7 @@ async function envoyerPhotoForum(input){
   if(!largeur||!hauteur)throw new Error('Dimensions photo invalides');
 
   // Si le navigateur n'a pas pu réduire pendant le décodage, réduction locale.
-  let ratio=Math.min(1,310/Math.max(largeur,hauteur));
+  let ratio=Math.min(1,500/Math.max(largeur,hauteur));
   let canvas=document.createElement('canvas');
   canvas.width=Math.max(1,Math.round(largeur*ratio));
   canvas.height=Math.max(1,Math.round(hauteur*ratio));
@@ -633,7 +633,7 @@ async function envoyerPhotoForum(input){
    canvas.toBlob(function(result){
     if(result)resolve(result);
     else reject(new Error('Compression JPEG impossible'));
-   },'image/jpeg',0.72);
+   },'image/jpeg',0.82);
   });
 
   statut.textContent='⬆️ Envoi…';
