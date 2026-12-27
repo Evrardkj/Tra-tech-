@@ -499,7 +499,7 @@ function finZoom(e,img){
  let distance=Math.abs(touch.clientX-img.dataset.tapeX)+Math.abs(touch.clientY-img.dataset.tapeY);
  if(Date.now()-img.dataset.tapeTemps>400||distance>20)return;
  e.preventDefault();
- alert('Tape reçu');
+ 
  let cadre=img.parentElement;
  if(img.dataset.zoom==='1'){
   img.dataset.zoom='0';
@@ -516,6 +516,9 @@ function finZoom(e,img){
   cadre.scrollLeft=px*500-100;
   cadre.scrollTop=py*500-100;
  }
+  let liste=document.getElementById('listeAvis');
+ liste.scrollTop+=1;
+ setTimeout(function(){liste.scrollTop-=1;},50);
 }
 db.ref('forum').orderByChild('timestamp').limitToLast(1).on('value',function(snap){
  let data=snap.val();if(!data)return;
