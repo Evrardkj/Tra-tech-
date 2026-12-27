@@ -517,15 +517,22 @@ if(reponseA)avis.reponseA=reponseA;db.ref('forum').push(avis);document.getElemen
 function envoyerPhotoForum(input){
  let file=input.files[0];if(!file)return;
  let img=new Image(),r=new FileReader();
- r.onload=function(e){img.onload=function(){
-  let c=document.createElement('canvas');
-  let ratio=Math.min(1,300/img.width);
-  c.width=img.width*ratio;c.height=img.height*ratio;
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  let photo=c.toDataURL('image/jpeg',0.75);
-  db.ref('forum').push({nom:monNomForum(),message:"📷 Photo",image:photo,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()});
-  input.value='';
- };img.src=e.target.result;};
+ r.onload=function(e){
+  img.onload=function(){
+   let c=document.createElement('canvas');
+   let ratio=Math.min(1,300/img.width,300/img.height);
+   c.width=Math.round(img.width*ratio);
+   c.height=Math.round(img.height*ratio);
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   let photo=c.toDataURL('image/jpeg',0.75);
+   db.ref('forum').push({nom:monNomForum(),message:"📷 Photo",image:photo,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()})
+   .catch(function(err){alert("⚠️ Firebase a refusé la photo : "+err.message);});
+   input.value='';
+  };
+  img.onerror=function(){alert("⚠️ Ce format de photo n'est pas accepté : "+file.type+" ("+file.name+")");input.value='';};
+  img.src=e.target.result;
+ };
+ r.onerror=function(){alert("⚠️ Impossible de lire cette photo");};
  r.readAsDataURL(file);
 }
 let mediaRecorder=null,chunksVocal=[],enregistrement=false,debutVocal=0,vocalAnnule=false;
