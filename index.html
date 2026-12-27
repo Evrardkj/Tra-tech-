@@ -663,8 +663,7 @@ async function basculerVocal(){
  try{
   streamVocal=await navigator.mediaDevices.getUserMedia({audio:true});
   chunksVocal=[];
-  try{mediaRecorder=new MediaRecorder(streamVocal,{audioBitsPerSecond:100000});}
-  catch(e){mediaRecorder=new MediaRecorder(streamVocal);}
+  mediaRecorder=new MediaRecorder(streamVocal);
   mediaRecorder.ondataavailable=function(e){chunksVocal.push(e.data);};
   mediaRecorder.onstop=function(){
    enregistrement=false;btn.textContent='🎤';btn.style.background='#25D366';
@@ -685,7 +684,7 @@ async function basculerVocal(){
    };
    r.readAsDataURL(blob);
   };
-  mediaRecorder.start(250);enregistrement=true;
+  mediaRecorder.start();enregistrement=true;
   await new Promise(function(r){setTimeout(r,350);});
   if(!enregistrement){preparationVocal=false;return;}
   debutVocal=Date.now();
@@ -712,8 +711,16 @@ async function ecouterVocal(cle,btn){
   },100);
  }catch(e){btn.textContent='⚠️ Erreur, réessaie';btn.disabled=false;}
 }
-function supprimerMessage(cle,nomMsg){if(confirm("Supprimer ce message de "+nomMsg+" ?")){db.ref('forum/'+cle).remove();db.ref('forumAudio/'+cle).remove();}}
-let forumEcoute=false,dernieresEntrees=[],forumPrecharge=null;
+function supprimerMessage(cle,nomMsg){
+ if(!confirm("Supprimer ce message de "+nomMsg+" ?"))return;
+ db.ref('forum/'+cle).remove();
+ db.ref('forumAudio/'+cle).remove();
+ forumCache=forumCache.filter(e=>e[0]!==cle);
+ dernieresEntrees=forumCache;
+ memoireEcrire('forum_messages',forumCache);
+ afficherAvis(true);
+}
+let forumEcoute=false,dernieresEntrees=[],forumPrecharge=null,forumCache=[];
  let nettoyageFait=false;
 function dateCle(cle){
  let chars='-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
@@ -752,16 +759,16 @@ return '<div style="background:'+fond+';color:'+texte+';max-width:85%;width:fit-
 div.scrollTop=div.scrollHeight;}
 if(force){montrer(dernieresEntrees);return;}if(forumEcoute)return;forumEcoute=true;
 (async function(){
- let cache=(forumPrecharge||await memoireLire('forum_messages')||[]).filter(e=>(e[1].timestamp||0)>=Date.now()-86400000);
- if(cache.length)montrer(cache);
- let dernierTs=cache.length?Math.max.apply(null,cache.map(e=>e[1].timestamp||0)):0;
+ forumCache=(forumPrecharge||await memoireLire('forum_messages')||[]).filter(e=>(e[1].timestamp||0)>=Date.now()-86400000);
+ if(forumCache.length)montrer(forumCache);
+ let dernierTs=forumCache.length?Math.max.apply(null,forumCache.map(e=>e[1].timestamp||0)):0;
  let q=db.ref('forum').orderByChild('timestamp').startAt(Math.max(Date.now()-86400000,dernierTs+1)).limitToLast(100);
  q.on('child_added',function(snap){
-  if(!cache.some(e=>e[0]===snap.key))cache.push([snap.key,snap.val()]);
-  cache=cache.slice(-100);montrer(cache);memoireEcrire('forum_messages',cache);
+  if(!forumCache.some(e=>e[0]===snap.key))forumCache.push([snap.key,snap.val()]);
+  forumCache=forumCache.slice(-100);montrer(forumCache);memoireEcrire('forum_messages',forumCache);
  });
  q.on('child_removed',function(snap){
-  cache=cache.filter(e=>e[0]!==snap.key);montrer(cache);memoireEcrire('forum_messages',cache);
+  forumCache=forumCache.filter(e=>e[0]!==snap.key);montrer(forumCache);memoireEcrire('forum_messages',forumCache);
  });
 })();}
 </script>
