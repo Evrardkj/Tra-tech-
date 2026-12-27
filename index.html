@@ -470,7 +470,6 @@ try{
 <button id="btnAnnulerVocal" onclick="annulerVocal()" style="display:none;background:#dc2626;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;flex-shrink:0">🗑️</button>
 <button id="btnVocal" onclick="basculerVocal()" style="background:#25D366;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;flex-shrink:0">🎤</button>
 <button onclick="publierAvis()" style="background:#2563eb;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:22px;flex-shrink:0">➤</button></div></div>
- <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script>
 let reponseA=null;
 function ouvrirServiceClient(){if(bloquerSiExpire())return;document.getElementById('popupService').style.display='block';}
@@ -515,31 +514,18 @@ function annulerReponse(){reponseA=null;document.getElementById('zoneReponse').s
 function publierAvis(){let msg=document.getElementById('forumMessage').value.trim();if(!msg)return;
 let avis={nom:monNomForum(),message:msg,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()};
 if(reponseA)avis.reponseA=reponseA;db.ref('forum').push(avis);document.getElementById('forumMessage').value='';annulerReponse();}
-async function envoyerPhotoForum(input){
+function envoyerPhotoForum(input){
  let file=input.files[0];if(!file)return;
- if(file.type==='image/heic'||file.type==='image/heif'||/\.heic$/i.test(file.name)){
-  try{
-   alert("⏳ Conversion de la photo, patiente quelques secondes...");
-   let converti=await heic2any({blob:file,toType:"image/jpeg",quality:0.8});
-   file=Array.isArray(converti)?converti[0]:converti;
-  }catch(e){alert("⚠️ Conversion impossible : "+e.message);input.value='';return;}
- }
  let img=new Image(),r=new FileReader();
- r.onload=function(e){
-  img.onload=function(){
-   let c=document.createElement('canvas');
-   let ratio=Math.min(1,300/img.width,300/img.height);
-   c.width=Math.round(img.width*ratio);
-   c.height=Math.round(img.height*ratio);
-   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-   let photo=c.toDataURL('image/jpeg',0.75);
-   db.ref('forum').push({nom:monNomForum(),message:"📷 Photo",image:photo,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()})
-   .catch(function(err){alert("⚠️ Firebase a refusé la photo : "+err.message);});
-   input.value='';
-  };
-  img.onerror=function(){alert("⚠️ Ce format de photo n'est pas accepté : "+file.type);input.value='';};
-  img.src=e.target.result;
- };
+ r.onload=function(e){img.onload=function(){
+  let c=document.createElement('canvas');
+  let ratio=Math.min(1,800/img.width);
+  c.width=img.width*ratio;c.height=img.height*ratio;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  let photo=c.toDataURL('image/jpeg',0.75);
+  db.ref('forum').push({nom:monNomForum(),message:"📷 Photo",image:photo,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()});
+  input.value='';
+ };img.src=e.target.result;};
  r.readAsDataURL(file);
 }
 let mediaRecorder=null,chunksVocal=[],enregistrement=false,debutVocal=0,vocalAnnule=false;
@@ -582,8 +568,8 @@ let fond=moi?(sombre?'#005c4b':'#D7E8FF'):(sombre?'#202c33':'#fff'),texte=sombre
 let cote=moi?'align-self:flex-end;border-top-right-radius:0':'align-self:flex-start;border-top-left-radius:0';
 let badge=(a.deviceId&&a.deviceId===monId&&estFondateur())?' 👑 Fondateur':'';
 let cit=a.reponseA?'<div style="background:rgba(0,0,0,.08);border-left:3px solid #2563eb;padding:5px 8px;border-radius:6px;font-size:12px;margin-bottom:5px"><b>'+esc(a.reponseA.nom)+'</b><br>'+esc(a.reponseA.message)+'</div>':'';
-let img=a.image?'<br><img src="'+a.image+'" style="width:200px;max-width:100%;border-radius:10px;margin-top:8px;display:block">':'';
-let aud=a.audio?'<br><audio controls src="'+a.audio+'" style="width:1900px;max-width:100%;margin-top:6px"></audio>':'';
+let img=a.image?'<br><img src="'+a.image+'" style="max-width:100%;border-radius:10px;margin-top:5px">':'';
+let aud=a.audio?'<br><audio controls src="'+a.audio+'" style="width:230px;max-width:100%;margin-top:5px"></audio>':'';
 return '<div style="background:'+fond+';color:'+texte+';max-width:85%;width:fit-content;padding:8px 10px;border-radius:12px;margin-bottom:8px;overflow-wrap:break-word;'+cote+'"><b style="font-size:13px;color:#53bdeb">'+esc(a.nom)+badge+'</b>'+cit+'<p style="margin:5px 0;font-size:14px">'+esc(a.message||'')+'</p>'+img+aud+'<div style="text-align:right;font-size:11px;color:#8696a0">'+esc(a.date||'')+(moi?' ✓✓':'')+'</div><div style="display:flex;gap:12px;justify-content:flex-end"><span onclick="repondreMessage(\''+esc(a.nom).replace(/'/g,"\\'")+'\',\''+esc(a.message||'').replace(/'/g,"\\'")+'\')" style="font-size:11px;color:#2563eb;cursor:pointer">↩️ Répondre</span>'+((moi||estFondateur())?'<span onclick="supprimerMessage(\''+cle+'\',\''+esc(a.nom).replace(/'/g,"\\'")+'\')" style="font-size:11px;color:red;cursor:pointer">🗑️ Supprimer</span>':'')+'</div></div>';}).join('');
 div.scrollTop=div.scrollHeight;}
 if(force){montrer(dernieresEntrees);return;}if(forumEcoute)return;forumEcoute=true;
