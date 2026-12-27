@@ -172,6 +172,7 @@ async function connexionPatron(){
 }
 firebase.auth().onAuthStateChanged(function(user){sessionPatron=!!(user&&user.uid===UID_PATRON);});
 function monIdForum(){let id=localStorage.getItem('tratech_device_id');if(!id){id='tel_'+Date.now()+'_'+Math.floor(Math.random()*100000);localStorage.setItem('tratech_device_id',id);}return id;}
+function signalerForum(ts){db.ref('forumDernier').set({timestamp:ts,deviceId:monIdForum()});}
 function payerPremium(o){let m="Ouverture de l'appel "+o+"... Appuie sur Appeler.";let mp=document.getElementById("msgPaiement");if(mp)mp.innerText=m;document.getElementById("msgPaiement2").innerText=m;let mp3=document.getElementById("msgPaiement3");if(mp3)mp3.innerText=m;window.location.href="tel:%23150*1*1*692831581%23";}
 let travailleurs=[],cat="Tous",onlyFav=false,currentPremTel=null,currentWantTel=null,currentDelTel=null;
 let favoris=JSON.parse(localStorage.getItem('tratech_favoris')||'[]');
@@ -244,7 +245,6 @@ function afficher(){buildCats();verifierMonAbo();
   </div>
  </div>`).join('')
  ||"<p style='text-align:center;padding:20px;color:#64748b'>"+(onlyFav?"Aucun favori. Clique sur le 🤍 d'un travailleur pour l'ajouter ici.":"Aucun travailleur. Clique sur + pour ajouter.")+"</p>";}
-// ===== MÉMOIRE DU TÉLÉPHONE (IndexedDB) =====
 function ouvrirMemoire(){return new Promise(function(res,rej){
  let r=indexedDB.open('tratech_memoire',1);
  r.onupgradeneeded=function(){r.result.createObjectStore('data');};
@@ -260,7 +260,6 @@ async function memoireLire(cle){
 async function memoireEcrire(cle,valeur){
  try{let dbm=await ouvrirMemoire();dbm.transaction('data','readwrite').objectStore('data').put(valeur,cle);}catch(e){}
 }
-// ===== TRAVAILLEURS : mémoire d'abord, nouveautés ensuite =====
 let travailleursParTel={};
 async function demarrerTravailleurs(){
  let cache=await memoireLire('travailleurs');
@@ -487,7 +486,6 @@ function ouvrirForum(){
  nettoyerForum();document.getElementById('popupForum').style.display='flex';appliquerThemeForum();afficherAvis();localStorage.setItem('tratech_forum_vu',Date.now());if(!rappelAboActif)document.getElementById('pointNotif').style.display='none';
 }
 function fermerForum(){document.getElementById('popupForum').style.display='none';}
-  
 function debutZoom(e,img){
  img.dataset.tapeX=e.touches[0].clientX;
  img.dataset.tapeY=e.touches[0].clientY;
@@ -499,7 +497,6 @@ function finZoom(e,img){
  let distance=Math.abs(touch.clientX-img.dataset.tapeX)+Math.abs(touch.clientY-img.dataset.tapeY);
  if(Date.now()-img.dataset.tapeTemps>400||distance>20)return;
  e.preventDefault();
- 
  let cadre=img.parentElement;
  if(img.dataset.zoom==='1'){
   img.dataset.zoom='0';
@@ -520,9 +517,8 @@ function finZoom(e,img){
  liste.scrollTop+=1;
  setTimeout(function(){liste.scrollTop-=1;},50);
 }
-db.ref('forum').orderByChild('timestamp').limitToLast(1).on('value',function(snap){
- let data=snap.val();if(!data)return;
- let dernier=Object.values(data)[0];
+db.ref('forumDernier').on('value',function(snap){
+ let dernier=snap.val();if(!dernier)return;
  let vu=parseInt(localStorage.getItem('tratech_forum_vu')||'0');
  if(!vu){localStorage.setItem('tratech_forum_vu',dernier.timestamp||Date.now());return;}
  let forumOuvert=document.getElementById('popupForum').style.display==='flex';
@@ -546,7 +542,7 @@ z.innerHTML='↩️ Réponse à <b>'+esc(nom)+'</b> : '+esc(message)+' <span onc
 function annulerReponse(){reponseA=null;document.getElementById('zoneReponse').style.display='none';}
 function publierAvis(){let msg=document.getElementById('forumMessage').value.trim();if(!msg)return;
 let avis={nom:monNomForum(),message:msg,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()};
-if(reponseA)avis.reponseA=reponseA;db.ref('forum').push(avis);document.getElementById('forumMessage').value='';annulerReponse();}
+if(reponseA)avis.reponseA=reponseA;db.ref('forum').push(avis);signalerForum(avis.timestamp);document.getElementById('forumMessage').value='';annulerReponse();}
 function ouvrirImageForum(blob){
  return new Promise(function(resolve,reject){
   if('createImageBitmap' in window){
@@ -593,7 +589,6 @@ async function envoyerPhotoForum(input){
   document.getElementById('barreForum').insertAdjacentElement('beforebegin',statut);
  }
  try{
-  // Demande au décodeur natif de réduire l'image dès le décodage.
   statut.textContent='📷 Préparation de la photo…';
   let image;
   let nom=(file.name||'').toLowerCase();
@@ -606,7 +601,6 @@ async function envoyerPhotoForum(input){
     image=await ouvrirImageForum(file);
    }
   }catch(erreurNative){
-   // Le secours HEIC ne se charge que si le décodage natif échoue.
    if(!estHEIC)throw erreurNative;
    statut.textContent='📷 Conversion HEIC…';
    let convertir=await chargerConvertisseurHEIC();
@@ -617,8 +611,6 @@ async function envoyerPhotoForum(input){
   let largeur=image.width||image.naturalWidth;
   let hauteur=image.height||image.naturalHeight;
   if(!largeur||!hauteur)throw new Error('Dimensions photo invalides');
-
-  // Si le navigateur n'a pas pu réduire pendant le décodage, réduction locale.
   let ratio=Math.min(1,500/Math.max(largeur,hauteur));
   let canvas=document.createElement('canvas');
   canvas.width=Math.max(1,Math.round(largeur*ratio));
@@ -627,15 +619,12 @@ async function envoyerPhotoForum(input){
   if(!contexte)throw new Error('Canvas indisponible');
   contexte.drawImage(image,0,0,canvas.width,canvas.height);
   if(image.close)image.close();
-
-  // Export JPEG effectué localement par le navigateur, sans bibliothèque externe.
   let blob=await new Promise(function(resolve,reject){
    canvas.toBlob(function(result){
     if(result)resolve(result);
     else reject(new Error('Compression JPEG impossible'));
    },'image/jpeg',0.82);
   });
-
   statut.textContent='⬆️ Envoi…';
   let photo=await new Promise(function(resolve,reject){
    let reader=new FileReader();
@@ -643,15 +632,16 @@ async function envoyerPhotoForum(input){
    reader.onerror=function(){reject(new Error('Lecture du fichier compressé impossible'));};
    reader.readAsDataURL(blob);
   });
-
+  let tsPhoto=Date.now();
   await db.ref('forum').push({
    nom:monNomForum(),
    message:"📷 Photo",
    image:photo,
    deviceId:monIdForum(),
    date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),
-   timestamp:Date.now()
+   timestamp:tsPhoto
   });
+  signalerForum(tsPhoto);
   input.value='';
   statut.textContent='✓ Photo envoyée';
   setTimeout(function(){if(statut)statut.textContent='';},1800);
@@ -668,7 +658,9 @@ async function basculerVocal(){
  if(enregistrement){mediaRecorder.stop();return;}
  try{
   let stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  chunksVocal=[];mediaRecorder=new MediaRecorder(stream);
+  chunksVocal=[];
+  try{mediaRecorder=new MediaRecorder(stream,{audioBitsPerSecond:24000});}
+  catch(e){mediaRecorder=new MediaRecorder(stream);}
   mediaRecorder.ondataavailable=function(e){chunksVocal.push(e.data);};
   mediaRecorder.onstop=function(){
    enregistrement=false;btn.textContent='🎤';btn.style.background='#25D366';
@@ -680,7 +672,7 @@ async function basculerVocal(){
    let blob=new Blob(chunksVocal,{type:mediaRecorder.mimeType||'audio/webm'});
    if(blob.size>900000){alert("⚠️ Vocal trop long ! Maximum environ 1 minute.");return;}
    let r=new FileReader();
-   r.onload=function(e){db.ref('forum').push({nom:monNomForum(),message:"🎤 Vocal ("+duree+"s)",audio:e.target.result,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()});};
+   r.onload=function(e){let tsVocal=Date.now();db.ref('forum').push({nom:monNomForum(),message:"🎤 Vocal ("+duree+"s)",audio:e.target.result,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:tsVocal});signalerForum(tsVocal);};
    r.readAsDataURL(blob);
   };
   mediaRecorder.start();enregistrement=true;debutVocal=Date.now();
@@ -735,7 +727,7 @@ if(force){montrer(dernieresEntrees);return;}if(forumEcoute)return;forumEcoute=tr
   if(!cache.some(e=>e[0]===snap.key))cache.push([snap.key,snap.val()]);
   cache=cache.slice(-100);montrer(cache);memoireEcrire('forum_messages',cache);
  });
- db.ref('forum').on('child_removed',function(snap){
+ q.on('child_removed',function(snap){
   cache=cache.filter(e=>e[0]!==snap.key);montrer(cache);memoireEcrire('forum_messages',cache);
  });
 })();}
