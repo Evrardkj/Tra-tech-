@@ -510,6 +510,9 @@ function fermerForum(){document.getElementById('popupForum').style.display='none
 }
 function debutZoom(e,img){
  img.dataset.bouge='0';
+ img.dataset.tapeX=e.touches[0].clientX;
+ img.dataset.tapeY=e.touches[0].clientY;
+ img.dataset.tapeTemps=Date.now();
  if(img.dataset.zoom==='1' && e.touches.length===1){
   img.dataset.departX=e.touches[0].clientX-(parseFloat(img.dataset.x)||0);
   img.dataset.departY=e.touches[0].clientY-(parseFloat(img.dataset.y)||0);
@@ -524,8 +527,11 @@ function bougerZoom(e,img){
  img.dataset.x=x;img.dataset.y=y;
  img.style.transform='scale(2.5) translate('+x/2.5+'px,'+y/2.5+'px)';
 }
-function tapeZoom(e,img){
- if(img.dataset.bouge==='1'){img.dataset.bouge='0';return;}
+function finZoom(e,img){
+ let touch=e.changedTouches[0];
+ let distance=Math.abs(touch.clientX-img.dataset.tapeX)+Math.abs(touch.clientY-img.dataset.tapeY);
+ if(Date.now()-img.dataset.tapeTemps>400||distance>20)return;
+ e.preventDefault();
  if(img.dataset.zoom==='1'){
   img.dataset.zoom='0';
   img.style.transform='scale(1) translate(0,0)';
@@ -534,7 +540,7 @@ function tapeZoom(e,img){
  }else{
   img.dataset.zoom='1';
   let r=img.getBoundingClientRect();
-  img.style.transformOrigin=((e.clientX-r.left)/r.width*100)+'% '+((e.clientY-r.top)/r.height*100)+'%';
+  img.style.transformOrigin=((touch.clientX-r.left)/r.width*100)+'% '+((touch.clientY-r.top)/r.height*100)+'%';
   img.style.transform='scale(2.5)';
   img.style.touchAction='none';
  }
@@ -721,7 +727,7 @@ let fond=moi?(sombre?'#005c4b':'#D7E8FF'):(sombre?'#202c33':'#fff'),texte=sombre
 let cote=moi?'align-self:flex-end;border-top-right-radius:0':'align-self:flex-start;border-top-left-radius:0';
 let badge=(a.deviceId&&a.deviceId===monId&&estFondateur())?' 👑 Fondateur':'';
 let cit=a.reponseA?'<div style="background:rgba(0,0,0,.08);border-left:3px solid #2563eb;padding:5px 8px;border-radius:6px;font-size:12px;margin-bottom:5px"><b>'+esc(a.reponseA.nom)+'</b><br>'+esc(a.reponseA.message)+'</div>':'';
-let img=a.image?'<br><div style="overflow:hidden;border-radius:10px;margin-top:8px;width:200px;max-width:100%"><img src="'+a.image+'" loading="lazy" ontouchstart="debutZoom(event,this)" ontouchmove="bougerZoom(event,this)" onclick="tapeZoom(event,this)" style="width:200px;height:200px;max-width:100%;object-fit:contain;display:block;touch-action:pan-y"></div>':'';
+let img=a.image?'<br><div style="overflow:hidden;border-radius:10px;margin-top:8px;width:200px;max-width:100%"><img src="'+a.image+'" loading="lazy" ontouchstart="debutZoom(event,this)" ontouchmove="bougerZoom(event,this)" ontouchend="finZoom(event,this)" style="width:200px;height:200px;max-width:100%;object-fit:contain;display:block;touch-action:pan-y"></div>':'';
 let aud=a.audio?'<br><audio controls src="'+a.audio+'" style="width:1900px;max-width:100%;margin-top:6px"></audio>':'';
 return '<div style="background:'+fond+';color:'+texte+';max-width:85%;width:fit-content;padding:8px 10px;border-radius:12px;margin-bottom:8px;overflow-wrap:break-word;'+cote+'"><b style="font-size:13px;color:#53bdeb">'+esc(a.nom)+badge+'</b>'+cit+'<p style="margin:5px 0;font-size:14px">'+esc(a.message||'')+'</p>'+img+aud+'<div style="text-align:right;font-size:11px;color:#8696a0">'+esc(a.date||'')+(moi?' ✓✓':'')+'</div><div style="display:flex;gap:12px;justify-content:flex-end"><span onclick="repondreMessage(\''+esc(a.nom).replace(/'/g,"\\'")+'\',\''+esc(a.message||'').replace(/'/g,"\\'")+'\')" style="font-size:11px;color:#2563eb;cursor:pointer">↩️ Répondre</span>'+((moi||estFondateur())?'<span onclick="supprimerMessage(\''+cle+'\',\''+esc(a.nom).replace(/'/g,"\\'")+'\')" style="font-size:11px;color:red;cursor:pointer">🗑️ Supprimer</span>':'')+'</div></div>';}).join('');
 div.scrollTop=div.scrollHeight;}
