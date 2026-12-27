@@ -470,6 +470,7 @@ try{
 <button id="btnAnnulerVocal" onclick="annulerVocal()" style="display:none;background:#dc2626;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;flex-shrink:0">🗑️</button>
 <button id="btnVocal" onclick="basculerVocal()" style="background:#25D366;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;flex-shrink:0">🎤</button>
 <button onclick="publierAvis()" style="background:#2563eb;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:22px;flex-shrink:0">➤</button></div></div>
+ <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script>
 let reponseA=null;
 function ouvrirServiceClient(){if(bloquerSiExpire())return;document.getElementById('popupService').style.display='block';}
@@ -514,8 +515,15 @@ function annulerReponse(){reponseA=null;document.getElementById('zoneReponse').s
 function publierAvis(){let msg=document.getElementById('forumMessage').value.trim();if(!msg)return;
 let avis={nom:monNomForum(),message:msg,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()};
 if(reponseA)avis.reponseA=reponseA;db.ref('forum').push(avis);document.getElementById('forumMessage').value='';annulerReponse();}
-function envoyerPhotoForum(input){
+async function envoyerPhotoForum(input){
  let file=input.files[0];if(!file)return;
+ if(file.type==='image/heic'||file.type==='image/heif'||/\.heic$/i.test(file.name)){
+  try{
+   alert("⏳ Conversion de la photo, patiente quelques secondes...");
+   let converti=await heic2any({blob:file,toType:"image/jpeg",quality:0.8});
+   file=Array.isArray(converti)?converti[0]:converti;
+  }catch(e){alert("⚠️ Conversion impossible : "+e.message);input.value='';return;}
+ }
  let img=new Image(),r=new FileReader();
  r.onload=function(e){
   img.onload=function(){
@@ -529,10 +537,9 @@ function envoyerPhotoForum(input){
    .catch(function(err){alert("⚠️ Firebase a refusé la photo : "+err.message);});
    input.value='';
   };
-  img.onerror=function(){alert("⚠️ Ce format de photo n'est pas accepté : "+file.type+" ("+file.name+")");input.value='';};
+  img.onerror=function(){alert("⚠️ Ce format de photo n'est pas accepté : "+file.type);input.value='';};
   img.src=e.target.result;
  };
- r.onerror=function(){alert("⚠️ Impossible de lire cette photo");};
  r.readAsDataURL(file);
 }
 let mediaRecorder=null,chunksVocal=[],enregistrement=false,debutVocal=0,vocalAnnule=false;
