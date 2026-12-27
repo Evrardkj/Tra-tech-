@@ -301,7 +301,7 @@ function lirePhoto(cb){
  if(!file){cb('');return;}
  let img=new Image(),r=new FileReader();
  r.onload=function(e){img.onload=function(){
-  let c=document.createElement('canvas'),taille=300;c.width=taille;c.height=taille;
+  let c=document.createElement('canvas'),taille=95;c.width=taille;c.height=taille;
   let cote=Math.min(img.width,img.height);
   c.getContext('2d').drawImage(img,(img.width-cote)/2,(img.height-cote)/2,cote,cote,0,0,taille,taille);
   cb(c.toDataURL('image/jpeg',0.75));
@@ -488,7 +488,6 @@ function ouvrirForum(){
 }
 function fermerForum(){document.getElementById('popupForum').style.display='none';}
 db.ref('forum').orderByChild('timestamp').limitToLast(1).on('value',function(snap){
- alert("Test photo : "+c.width+"x"+c.height+" - taille "+photo.length);
  let data=snap.val();if(!data)return;
  let dernier=Object.values(data)[0];
  let vu=parseInt(localStorage.getItem('tratech_forum_vu')||'0');
@@ -515,8 +514,20 @@ function annulerReponse(){reponseA=null;document.getElementById('zoneReponse').s
 function publierAvis(){let msg=document.getElementById('forumMessage').value.trim();if(!msg)return;
 let avis={nom:monNomForum(),message:msg,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()};
 if(reponseA)avis.reponseA=reponseA;db.ref('forum').push(avis);document.getElementById('forumMessage').value='';annulerReponse();}
-function envoyerPhotoForum(input){let file=input.files[0];if(!file)return;let r=new FileReader();
-r.onload=function(e){db.ref('forum').push({nom:monNomForum(),message:"📷 Photo",image:e.target.result,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()});};r.readAsDataURL(file);}
+function envoyerPhotoForum(input){
+ let file=input.files[0];if(!file)return;
+ let img=new Image(),r=new FileReader();
+ r.onload=function(e){img.onload=function(){
+  let c=document.createElement('canvas');
+  let ratio=Math.min(1,800/img.width);
+  c.width=img.width*ratio;c.height=img.height*ratio;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  let photo=c.toDataURL('image/jpeg',0.75);
+  db.ref('forum').push({nom:monNomForum(),message:"📷 Photo",image:photo,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()});
+  input.value='';
+ };img.src=e.target.result;};
+ r.readAsDataURL(file);
+}
 let mediaRecorder=null,chunksVocal=[],enregistrement=false,debutVocal=0,vocalAnnule=false;
 async function basculerVocal(){
  let btn=document.getElementById('btnVocal');
@@ -546,7 +557,8 @@ async function basculerVocal(){
 }
 function annulerVocal(){vocalAnnule=true;if(enregistrement)mediaRecorder.stop();}
 function supprimerMessage(cle,nomMsg){if(confirm("Supprimer ce message de "+nomMsg+" ?"))db.ref('forum/'+cle).remove();}
-let forumEcoute=false,dernieresEntrees=[];
+let forumEcoute=false,dernieresEntrees=[],forumPrecharge=null;
+memoireLire('forum_messages').then(function(c){forumPrecharge=c||[];});
 function afficherAvis(force){let div=document.getElementById('listeAvis');
 function montrer(entries){dernieresEntrees=entries;let monId=monIdForum(),sombre=localStorage.getItem('tratech_theme')==='sombre';
 if(!entries.length){div.innerHTML='<p style="text-align:center;background:white;padding:10px;border-radius:10px;color:#111">Aucun message. Sois le premier !</p>';return;}
@@ -562,7 +574,7 @@ return '<div style="background:'+fond+';color:'+texte+';max-width:85%;width:fit-
 div.scrollTop=div.scrollHeight;}
 if(force){montrer(dernieresEntrees);return;}if(forumEcoute)return;forumEcoute=true;
 (async function(){
- let cache=await memoireLire('forum_messages')||[];
+ let cache=forumPrecharge||await memoireLire('forum_messages')||[];
  if(cache.length)montrer(cache);
  let dernierTs=cache.length?Math.max.apply(null,cache.map(e=>e[1].timestamp||0)):0;
  let q=dernierTs?db.ref('forum').orderByChild('timestamp').startAfter(dernierTs).limitToLast(100):db.ref('forum').orderByChild('timestamp').limitToLast(100);
