@@ -509,40 +509,31 @@ function fermerForum(){document.getElementById('popupForum').style.display='none
  }
 }
 function debutZoom(e,img){
- img.dataset.bouge='0';
  img.dataset.tapeX=e.touches[0].clientX;
  img.dataset.tapeY=e.touches[0].clientY;
  img.dataset.tapeTemps=Date.now();
- if(img.dataset.zoom==='1' && e.touches.length===1){
-  img.dataset.departX=e.touches[0].clientX-(parseFloat(img.dataset.x)||0);
-  img.dataset.departY=e.touches[0].clientY-(parseFloat(img.dataset.y)||0);
- }
 }
-function bougerZoom(e,img){
- if(img.dataset.zoom!=='1'||e.touches.length!==1)return;
- e.preventDefault();
- img.dataset.bouge='1';
- let x=Math.max(-150,Math.min(150,e.touches[0].clientX-img.dataset.departX));
- let y=Math.max(-150,Math.min(150,e.touches[0].clientY-img.dataset.departY));
- img.dataset.x=x;img.dataset.y=y;
- img.style.transform='translateZ(0) scale(2.5) translate('+x/2.5+'px,'+y/2.5+'px)';
-}
+function bougerZoom(e,img){}
 function finZoom(e,img){
  let touch=e.changedTouches[0];
  let distance=Math.abs(touch.clientX-img.dataset.tapeX)+Math.abs(touch.clientY-img.dataset.tapeY);
  if(Date.now()-img.dataset.tapeTemps>400||distance>20)return;
  e.preventDefault();
+ let cadre=img.parentElement;
  if(img.dataset.zoom==='1'){
   img.dataset.zoom='0';
-  img.style.transform='translateZ(0) scale(1) translate(0,0)';
-  img.style.touchAction='pan-y';
-  img.dataset.x=0;img.dataset.y=0;
+  img.style.width='200px';img.style.height='200px';img.style.maxWidth='100%';
+  cadre.style.overflow='hidden';
+  cadre.scrollLeft=0;cadre.scrollTop=0;
  }else{
-  img.dataset.zoom='1';
   let r=img.getBoundingClientRect();
-  img.style.transformOrigin=((touch.clientX-r.left)/r.width*100)+'% '+((touch.clientY-r.top)/r.height*100)+'%';
-  img.style.transform='translateZ(0) scale(2.5)';
-  img.style.touchAction='none';
+  let px=(touch.clientX-r.left)/r.width;
+  let py=(touch.clientY-r.top)/r.height;
+  img.dataset.zoom='1';
+  img.style.width='500px';img.style.height='500px';img.style.maxWidth='none';
+  cadre.style.overflow='auto';
+  cadre.scrollLeft=px*500-100;
+  cadre.scrollTop=py*500-100;
  }
 }
 db.ref('forum').orderByChild('timestamp').limitToLast(1).on('value',function(snap){
