@@ -487,27 +487,7 @@ function ouvrirForum(){
  document.getElementById('popupForum').style.display='flex';appliquerThemeForum();afficherAvis();localStorage.setItem('tratech_forum_vu',Date.now());if(!rappelAboActif)document.getElementById('pointNotif').style.display='none';
 }
 function fermerForum(){document.getElementById('popupForum').style.display='none';}
- function debutZoom(e,img){
- let t=Date.now();
- if(img.dataset.dernierTap && t-img.dataset.dernierTap<350){
-  img.dataset.dernierTap=0;
-  if(img.dataset.zoom==='1'){
-   img.dataset.zoom='0';img.style.transform='scale(1) translate(0,0)';
-   img.dataset.x=0;img.dataset.y=0;
-  }else{
-   img.dataset.zoom='1';
-   let r=img.getBoundingClientRect(),touch=e.touches[0];
-   img.style.transformOrigin=((touch.clientX-r.left)/r.width*100)+'% '+((touch.clientY-r.top)/r.height*100)+'%';
-   img.style.transform='scale(2.5)';
-  }
-  e.preventDefault();return;
- }
- img.dataset.dernierTap=t;
- if(img.dataset.zoom==='1' && e.touches.length===1){
-  img.dataset.departX=e.touches[0].clientX-(parseFloat(img.dataset.x)||0);
-  img.dataset.departY=e.touches[0].clientY-(parseFloat(img.dataset.y)||0);
- }
-}
+  
 function debutZoom(e,img){
  img.dataset.tapeX=e.touches[0].clientX;
  img.dataset.tapeY=e.touches[0].clientY;
@@ -519,6 +499,7 @@ function finZoom(e,img){
  let distance=Math.abs(touch.clientX-img.dataset.tapeX)+Math.abs(touch.clientY-img.dataset.tapeY);
  if(Date.now()-img.dataset.tapeTemps>400||distance>20)return;
  e.preventDefault();
+ alert('Tape reçu');
  let cadre=img.parentElement;
  if(img.dataset.zoom==='1'){
   img.dataset.zoom='0';
