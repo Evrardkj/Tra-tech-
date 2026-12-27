@@ -519,7 +519,7 @@ function envoyerPhotoForum(input){
  let img=new Image(),r=new FileReader();
  r.onload=function(e){img.onload=function(){
   let c=document.createElement('canvas');
-  let ratio=Math.min(1,230/img.width);
+  let ratio=Math.min(1,300/img.width);
   c.width=img.width*ratio;c.height=img.height*ratio;
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   let photo=c.toDataURL('image/jpeg',0.75);
