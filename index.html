@@ -662,10 +662,10 @@ async function basculerVocal(){
  btn.textContent='⏳';btn.style.background='#f59e0b';
  try{
   if(!streamVocal||!streamVocal.active){
-   streamVocal=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   streamVocal=await navigator.mediaDevices.getUserMedia({audio:true});
   }
   chunksVocal=[];
-  try{mediaRecorder=new MediaRecorder(streamVocal,{audioBitsPerSecond:48000});}
+  try{mediaRecorder=new MediaRecorder(streamVocal,{audioBitsPerSecond:64000});}
   catch(e){mediaRecorder=new MediaRecorder(streamVocal);}
   mediaRecorder.ondataavailable=function(e){chunksVocal.push(e.data);};
   mediaRecorder.onstop=function(){
@@ -680,7 +680,10 @@ async function basculerVocal(){
    r.onload=function(e){let tsVocal=Date.now();db.ref('forum').push({nom:monNomForum(),message:"🎤 Vocal ("+duree+"s)",audio:e.target.result,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:tsVocal});signalerForum(tsVocal);};
    r.readAsDataURL(blob);
   };
-  mediaRecorder.start();enregistrement=true;debutVocal=Date.now();
+  mediaRecorder.start(250);enregistrement=true;
+  await new Promise(function(r){setTimeout(r,350);});
+  if(!enregistrement){preparationVocal=false;return;}
+  debutVocal=Date.now();
   btn.textContent='⏹️';btn.style.background='#dc2626';
   document.getElementById('btnAnnulerVocal').style.display='block';
   setTimeout(function(){if(enregistrement)mediaRecorder.stop();},60000);
