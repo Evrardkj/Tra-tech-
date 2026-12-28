@@ -433,11 +433,16 @@ function voirEnLigne(){let l=document.getElementById('liste-en-ligne');l.style.d
 function checkInternet(){document.getElementById('no-internet').style.display=navigator.onLine?'none':'block';}
 checkInternet();window.addEventListener('online',checkInternet);window.addEventListener('offline',checkInternet);
 document.getElementById('search').addEventListener('input',afficher);document.getElementById('quartierFiltre').addEventListener('change',afficher);
+var fbMoi=null;
+function signalerEnLigne(){
+ if(!fbMoi)return;
+ var nom=localStorage.getItem('tratech_nom')||'Visiteur';
+ fbMoi.set({nom:nom,statut:"en ligne"});
+ fbMoi.onDisconnect().set({nom:nom,statut:"hors ligne"});
+}
 try{
- var monNomEnLigne=localStorage.getItem('tratech_nom')||'Visiteur';
- var fbMoi=db.ref("en-ligne/"+monIdForum());
- fbMoi.set({nom:monNomEnLigne,statut:"en ligne"});
- fbMoi.onDisconnect().set({nom:monNomEnLigne,statut:"hors ligne"});
+ fbMoi=db.ref("en-ligne/"+monIdForum());
+ signalerEnLigne();
  db.ref("en-ligne").on("value",function(snap){var data=snap.val()||{};
   var actifs=Object.values(data).filter(function(v){return typeof v==="string"?v==="en ligne":v.statut==="en ligne";});
   document.getElementById("nombre-en-ligne").textContent=actifs.length;
@@ -448,6 +453,10 @@ try{
   ajusterHaut();
  });
 }catch(e){}
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){db.goOffline();}
+ else{db.goOnline();signalerEnLigne();}
+});
 </script>
 <div id="popupService" style="display:none;position:fixed;inset:0;background:rgba(15,32,64,.75);z-index:100;padding:18px;overflow-y:auto"><div style="background:#fff;color:#111;border-radius:20px;padding:20px;max-width:430px;margin:15px auto">
 <h3 style="text-align:center">🎧 Service Client TRA-TECH</h3>
