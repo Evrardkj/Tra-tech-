@@ -578,44 +578,92 @@ function repondreLia(question,reponse,nom){
   signalerForum(ts);
  },900);
 }
-function analyserLia(msg){
- let t=' '+normaliserLia(msg)+' ';
- let estQuestion=/\?/.test(msg)||/(^| )(combien|comment|pourquoi|quand|ou|qui|quel|quelle|quels|quelles|est ce que|je cherche|je veux|j ai besoin|besoin d|connaissez|connait|y a t il|il y a)( |$)/.test(t);
- if(!estQuestion)return null;
- let metier=METIERS.find(m=>t.includes(' '+normaliserLia(m).split(' ')[0]));
- let quartier=QUARTIERS.find(q=>t.includes(normaliserLia(q)));
- let sujetAppli=metier||quartier||/(tra tech|tratech|premium|abonnement|inscri|profil|payer|paiement|prix|combien coute|travailleur|metier|forum|installer|application|favori|service client|momo|orange money|gratuit)/.test(t);
+function distanceLia(a,b){let m=[];for(let i=0;i<=b.length;i++)m[i]=[i];for(let j=0;j<=a.length;j++)m[0][j]=j;for(let i=1;i<=b.length;i++)for(let j=1;j<=a.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[j-1]===b[i-1]?0:1));return m[b.length][a.length];}
+function ressembleLia(t,mot){return t.split(' ').some(w=>w.length>3&&distanceLia(w,mot)<=2);}
+const MOTS_LIA=['premium','abonnement','inscription','inscrire','enregistrer','profil','compte','payer','paiement','prix','tarif','travailleur','ouvrier','artisan','metier','forum','groupe','installer','telecharger','application','favori','capture','valider','validation','fondateur','patron','createur','signaler','arnaque','expire','bloque','disparu','supprimer','modifier','changer','vocal','message','notification','cloche','connecte','iphone','android','whatsapp','appeler','contacter','numero','telephone','photo','gratuit','quartier','douala','service','client','probleme','aide','combien','comment','pourquoi','cherche','besoin','plombier','electricien','macon','menuisier','coiffeur','coiffeuse','couturier','peintre','carreleur','soudeur','forgeron','vitrier','climaticien','frigoriste','informaticien','photographe','videaste','decorateur','traiteur','patissier','boulanger','boucher','poissonnier','agriculteur','eleveur','jardinier','chauffeur','demenageur','menage','nounou','gardien','securite','solaire','puits','vidangeur','esthetique','manucure','maquilleuse','masseur','professeur','repetiteur','traducteur','immobilier','mecanicien','garagiste','bendskin','tailleur','vigile','akwa','bonaberi','bonanjo','bali','bonapriso','deido','bepanda','ndokoti','logpom','makepe','bonamoussadi','kotto','yassa','japoma','nyalla','bassa','village','sodiko','mabanda','bonassama'];
+function sonLia(w){return w.replace(/ph/g,'f').replace(/qu/g,'k').replace(/gu/g,'g').replace(/c(?=[aou])/g,'k').replace(/y/g,'i').replace(/h/g,'').replace(/(.)\1+/g,'$1').replace(/[esx]$/,'');}
+function corrigerLia(texte){
+ return texte.split(' ').map(function(w){
+  if(w.length<4)return w;
+  let meilleur=w,score=99;
+  for(let mot of MOTS_LIA){
+   let d=Math.min(distanceLia(w,mot),distanceLia(sonLia(w),sonLia(mot)));
+   if(d<score){score=d;meilleur=mot;}
+  }
+  let limite=w.length<=4?1:(w.length<=7?2:3);
+  return score<=limite?meilleur:w;
+ }).join(' ');
+}
+function analyserLia(msg,contexte){
+ let t=' '+corrigerLia(normaliserLia(msg))+' ';
+ let tc=t+' '+corrigerLia(normaliserLia(contexte||''))+' ';
+ let demande=/\?/.test(msg)||/(^| )(combien|comment|pourquoi|quand|ou|qui|quel|quelle|quels|quelles|est ce que|je cherche|je veux|je voudrais|j ai besoin|besoin|connaissez|connait|y a t il|il y a|parle|dis moi|explique|presente|renseigne|je veux savoir|c est quoi|aide|aidez|montre|donne|envoie|cherche|trouve|propose|conseille)( |$)/.test(t);
+ const RACINES={'plomb':'Plombier','electric':'Électricien','macon':'Maçon','menuis':'Menuisier','coiff':'Coiffeur','coutur':'Couturier','tailleur':'Couturier','peint':'Peintre','carrel':'Carreleur','soud':'Soudeur','forgeron':'Forgeron','vitr':'Vitrier','clim':'Climaticien','frigo':'Frigoriste','telephone':'Réparateur téléphone','informatic':'Informaticien','ordinateur':'Informaticien','photo':'Photographe','video':'Vidéaste','cameraman':'Vidéaste','decor':'Décorateur','traiteur':'Traiteur','patiss':'Pâtissier','gateau':'Pâtissier','boulang':'Boulanger','bouch':'Boucher','poisson':'Poissonnier','agricul':'Agriculteur','elev':'Éleveur','jardin':'Jardinier','chauff':'Chauffeur','taxi':'Chauffeur','moto taxi':'Moto-taximan','bendskin':'Moto-taximan','demenag':'Déménageur','menage':'Femme de ménage','nounou':'Nounou','baby':'Nounou','gardien':'Gardien','securite':'Agent de sécurité','vigile':'Agent de sécurité','solaire':'Panneaux solaires','puits':'Foreur de puits','vidange':'Vidangeur','deratis':'Dératiseur','estheti':'Esthéticienne','manucure':'Manucure','ongle':'Manucure','maquill':'Maquilleuse','mass':'Masseur','professeur':'Professeur à domicile','repetiteur':'Répétiteur','cours':'Répétiteur','traduct':'Traducteur','immobilier':'Agent immobilier','maison a louer':'Agent immobilier','mecanicien auto':'Mécanicien auto','mecanicien moto':'Mécanicien moto','garagiste':'Mécanicien auto','mecano':'Mécanicien auto'};
+ let metier=METIERS.find(m=>tc.includes(' '+normaliserLia(m).split(' ')[0]));
+ if(!metier){for(let r in RACINES){if(tc.includes(r)){metier=RACINES[r];break;}}}
+ if(!metier&&ressembleLia(tc,'plombier'))metier='Plombier';
+ if(!metier&&ressembleLia(tc,'electricien'))metier='Électricien';
+ if(!metier&&ressembleLia(tc,'mecanicien'))metier='Mécanicien auto';
+ if(!metier&&ressembleLia(tc,'coiffeuse'))metier='Coiffeuse';
+ let quartier=QUARTIERS.find(q=>tc.includes(normaliserLia(q)));
+ if(!quartier&&ressembleLia(tc,'bonaberi'))quartier='Bonabéri';
+ if(!quartier&&ressembleLia(tc,'akwa'))quartier='Akwa';
+ let parlePremium=ressembleLia(tc,'premium')||/(premi|en haut de la liste|premier de la liste|devant les autres|couronne)/.test(tc);
+ let sujetAppli=metier||quartier||parlePremium||/(tra tech|tratech|tracteque|abonnement|abonner|inscription|inscrire|enregistrer|profil|compte|payer|paiement|paye|prix|tarif|coute|travailleur|ouvrier|artisan|metier|forum|groupe|installer|telecharger|application|appli|favori|service client|momo|orange money|gratuit|fondateur|patron|createur|proprietaire|capture|valider|validation|photo|numero|whatsapp|appeler|contacter|joindre|signaler|arnaque|voleur|rembours|expire|bloque|disparu|supprimer|modifier|changer|vocal|message|notification|cloche|en ligne|connecte|iphone|android|apk|douala|quartier|cher|meilleur|disponible|urgent|avis|note|etoile)/.test(tc);
+ if(!demande)return null;
  if(!sujetAppli)return "Ça, je ne sais pas 😅 Demande à la famille du forum, quelqu'un va te répondre.";
- if(/premium/.test(t))return "👑 Le Premium coûte 1 000 FCFA pour 30 jours. Tu passes en haut de la liste. Clique sur 👑 Payer en bas, paie par MTN MoMo ou Orange Money, puis envoie la capture au Fondateur.";
- if(/abonnement|payer|paiement|momo|orange money/.test(t))return "🎁 L'inscription est gratuite pendant 2 mois. Après, c'est 1 000 FCFA par mois, avec 5 jours de délai. Pour payer, clique sur 👑 Payer en bas et envoie la capture de ton paiement.";
- if(/inscri|profil|ajouter/.test(t))return "➕ Pour t'inscrire, clique sur + Ajouter Travailleur, mets ta photo, ton nom, ton métier, ton quartier, ton prix et ton numéro WhatsApp avec 237. C'est gratuit pendant 2 mois.";
- if(/installer|application/.test(t))return "📲 Clique sur le bouton vert Installer l'application. Sur iPhone : Safari, Partager, puis Sur l'écran d'accueil.";
- if(/forum/.test(t))return "💬 Le forum est réservé aux travailleurs inscrits sur Tra-Tech. Ajoute d'abord ton profil, c'est gratuit pendant 2 mois.";
+ if(parlePremium)return "👑 Le Premium coûte 1 000 FCFA pour 30 jours. Tu passes en haut de la liste, avant les autres, avec la couronne. Pour l'avoir : clique sur 👑 Payer en bas, paie par MTN MoMo ou Orange Money, puis envoie la capture au Fondateur qui valide.";
+ if(/(qui a cree|qui a fait|fondateur|patron|createur|proprietaire|chef de tra|boss)/.test(tc))return "👑 Tra-Tech a été créé par le Fondateur. C'est lui qui valide les paiements et surveille l'application. Pour le joindre, passe par 🎧 Service en bas.";
+ if(/(combien|nombre).*(travailleur|ouvrier|artisan|inscrit|personne|premium)/.test(tc)){let vis=travailleurs.filter(estVisible);return "👷 Il y a actuellement "+vis.length+" travailleur(s) visible(s) sur Tra-Tech, dont "+vis.filter(x=>x.premium).length+" Premium 👑. Demande-moi un métier et un quartier, par exemple : combien coûte un plombier à Bonabéri ?";}
+ if(/(parle|presente|explique|c est quoi|a quoi sert|sert a quoi).*(tra tech|tratech|tracteque|application|appli)/.test(tc))return "⚡ Tra-Tech, c'est l'application qui trouve le meilleur travailleur à Douala en 1 minute : plombiers, électriciens, coiffeuses, mécaniciens et plein d'autres métiers, par quartier, avec leurs prix. L'inscription est gratuite pendant 2 mois, ensuite 1 000 FCFA par mois.";
+ if(/(capture|preuve de paiement|recu|valider|validation|attends|pas encore valide|pas valide)/.test(tc))return "📸 Après avoir payé, mets la capture d'écran de ton paiement MoMo dans 👑 Payer, puis clique sur J'AI PAYÉ, ENVOYER AU FONDATEUR. Il vérifie et valide, ça peut prendre quelques minutes.";
+ if(/(expire|expiration|bloque|disparu|plus visible|on ne me voit plus|profil retire|delai|retard)/.test(tc))return "🔒 Si ton abonnement finit, tu as encore 5 jours de délai. Après, ton profil est retiré et tu es bloqué. Paie 1 000 FCFA dans 👑 Payer et envoie la capture, le Fondateur remet ton profil pour 1 mois.";
+ if(/(abonnement|abonner|payer|paiement|paye|momo|orange money|mtn|renouveler)/.test(tc))return "🎁 L'inscription est gratuite pendant 2 mois. Après, c'est 1 000 FCFA par mois, avec 5 jours de délai. Pour payer : 👑 Payer en bas, MTN MoMo ou Orange Money, puis envoie la capture de ton paiement.";
+ if(/(gratuit|gratos|sans payer|essai)/.test(tc))return "🎁 Oui, les 2 premiers mois sont gratuits. Après seulement, c'est 1 000 FCFA par mois pour garder ton profil visible.";
+ if(/(inscription|inscrire|enregistrer|creer un compte|ajouter|entrer dans|rejoindre|devenir travailleur|mettre mon profil|publier mon)/.test(tc))return "➕ Pour t'inscrire, clique sur + Ajouter Travailleur : photo, nom complet, métier, quartier, ton prix à partir de, et ton numéro WhatsApp avec 237. Un seul profil par numéro. C'est gratuit pendant 2 mois et ça te donne accès au forum.";
+ if(/(modifier|changer|corriger|mettre a jour).*(photo|profil|nom|prix|quartier|metier|numero)/.test(tc))return "✏️ Pour changer ta photo, clique sur + Ajouter Travailleur et remets le même numéro avec la nouvelle photo, elle se met à jour. Pour le reste, écris au 🎧 Service client en bas.";
+ if(/(supprimer|enlever|retirer).*(profil|compte|moi)/.test(tc))return "❌ La suppression d'un profil est réservée au Fondateur, pour éviter que quelqu'un supprime le profil d'un autre. Écris au 🎧 Service client en bas avec ton numéro.";
+ if(/(installer|telecharger|iphone|android|apk|ecran d accueil|mettre sur mon telephone)/.test(tc))return "📲 Clique sur le bouton vert Installer l'application. Android : les 3 points de Chrome, puis Installer. iPhone : Safari, Partager ⬆️, puis Sur l'écran d'accueil. L'APK ne marche pas sur iPhone.";
+ if(/(forum|groupe|discuter|parler avec les autres)/.test(tc))return "💬 Le forum est réservé aux travailleurs inscrits. Ajoute d'abord ton profil, gratuit 2 mois. Dans le forum tu peux écrire, répondre, envoyer des photos et des vocaux. Et moi, Lia, je surveille : insultes et arnaques sont bloquées.";
+ if(/(vocal|audio|micro|enregistrer ma voix)/.test(tc))return "🎤 Dans le forum, appuie sur le bouton micro vert pour enregistrer un vocal, et encore une fois pour l'envoyer. Maximum environ 1 minute. La poubelle rouge annule.";
+ if(/(photo|image).*(forum|envoyer|poster)/.test(tc))return "📷 Dans le forum, clique sur l'appareil photo à droite de la barre de message et choisis ta photo. Touche-la ensuite pour zoomer.";
+ if(/(changer de nom|mon nom dans le forum|pseudo)/.test(tc))return "✏️ Le nom du forum se choisit la première fois et ne se change plus, sauf pour le Fondateur. C'est pour qu'on reconnaisse chacun.";
+ if(/(signaler|arnaque|voleur|escroc|mauvais travailleur|il ne repond pas|ne decroche pas|pas serieux|rembours)/.test(tc))return "🎧 Pour signaler un travailleur ou un problème, clique sur 🎧 Service en bas, explique ta difficulté, ça part sur le WhatsApp du Fondateur.";
+ if(/(service client|aide|probleme|bug|ca ne marche pas|marche pas|erreur)/.test(tc))return "🎧 Clique sur 🎧 Service en bas de l'application, écris ton nom, ton WhatsApp et ton problème. Ça arrive directement chez le Fondateur.";
+ if(/(favori|garder|enregistrer un travailleur|coeur)/.test(tc))return "❤️ Clique sur le 🤍 à côté du nom d'un travailleur pour le mettre en favori. Retrouve-les ensuite avec ❤️ Favoris en bas.";
+ if(/(appeler|contacter|joindre|whatsapp|numero de|telephone de)/.test(tc)&&!metier)return "📞 Sur la carte de chaque travailleur sur l'accueil, tu as 📞 Appeler et 💬 WhatsApp. Ou clique sur 📩 Je veux ce travailleur pour lui envoyer ton message.";
+ if(/(en ligne|connecte|qui est la|combien de personnes)/.test(tc))return "🟢 En haut de l'accueil, En ligne te montre combien de personnes sont sur Tra-Tech en ce moment. Clique dessus pour voir les noms.";
+ if(/(notification|cloche|point bleu|nouveau message)/.test(tc))return "🔔 La cloche en haut te prévient quand il y a un nouveau message dans le forum ou quand ton abonnement approche de la fin.";
+ if(/(note|etoile|avis|commentaire|bien note|meilleur travailleur)/.test(tc))return "⭐ Les travailleurs affichent leur note en étoiles sur leur carte. Les 👑 Premium sont en haut de la liste. Compare aussi les prix et le quartier avant d'appeler.";
+ if(/(chercher|recherche|trouver|filtrer|filtre).*(travailleur|metier|quartier)/.test(tc))return "🔍 Sur l'accueil, écris un métier ou un quartier dans la barre de recherche, ou clique sur les ronds des métiers et choisis ton quartier dans la liste.";
+ if(/(mode sombre|theme|nuit|clair|fonce)/.test(tc))return "🌙 Clique sur la lune en haut à droite pour passer en mode sombre, et encore une fois pour revenir en clair. Le forum a aussi sa propre lune.";
  if(metier){
   let liste=travailleurs.filter(x=>estVisible(x)&&x.metier===metier&&(!quartier||x.quartier===quartier)).sort((a,b)=>(a.prix||0)-(b.prix||0));
   let lieu=quartier?' à '+quartier:' à Douala';
-  if(!liste.length)return "😅 Pour le moment, je n'ai aucun "+metier.toLowerCase()+" inscrit"+lieu+" sur Tra-Tech. Demande à la famille du forum, ou essaie un autre quartier.";
+  if(!liste.length)return "😅 Pour le moment, je n'ai aucun "+metier.toLowerCase()+" inscrit"+lieu+" sur Tra-Tech. Demande à la famille du forum, ou essaie un autre quartier sur l'accueil.";
   let bas=liste[0],haut=liste[liste.length-1];
-  if(liste.length===1)return "🔎 J'ai 1 "+metier.toLowerCase()+" inscrit"+lieu+" : "+bas.nom+", à partir de "+prixLia(bas.prix)+". Tu le trouves sur l'accueil en cherchant "+metier+".";
-  return "🔎 J'ai "+liste.length+" "+metier.toLowerCase()+"s inscrits"+lieu+". Les prix vont de "+prixLia(bas.prix)+" pour le moins cher ("+bas.nom+") jusqu'à "+prixLia(haut.prix)+" pour le plus cher ("+haut.nom+"). Le moins cher est sur l'accueil si tu cherches "+metier+(quartier?' et le quartier '+quartier:'')+".";
+  if(liste.length===1)return "🔎 J'ai 1 "+metier.toLowerCase()+" inscrit"+lieu+" : "+bas.nom+", à partir de "+prixLia(bas.prix)+". Tu le trouves sur l'accueil en cherchant "+metier+", avec 📞 Appeler et 💬 WhatsApp.";
+  return "🔎 J'ai "+liste.length+" "+metier.toLowerCase()+"s inscrits"+lieu+". Les prix vont de "+prixLia(bas.prix)+" pour le moins cher ("+bas.nom+") jusqu'à "+prixLia(haut.prix)+" pour le plus cher ("+haut.nom+"). Cherche "+metier+(quartier?' et le quartier '+quartier:'')+" sur l'accueil pour les appeler.";
  }
  if(quartier){
   let liste=travailleurs.filter(x=>estVisible(x)&&x.quartier===quartier);
-  return liste.length?"📍 À "+quartier+", j'ai "+liste.length+" travailleur(s) inscrit(s) sur Tra-Tech. Dis-moi le métier que tu cherches, par exemple : combien coûte un plombier à "+quartier+" ?":"😅 Je n'ai encore aucun travailleur inscrit à "+quartier+". Essaie un quartier voisin sur l'accueil.";
+  return liste.length?"📍 À "+quartier+", j'ai "+liste.length+" travailleur(s) inscrit(s) sur Tra-Tech. Dis-moi le métier que tu cherches, par exemple : combien coûte un plombier à "+quartier+" ?":"😅 Je n'ai encore aucun travailleur inscrit à "+quartier+". Essaie un quartier voisin sur l'accueil, ou demande à la famille du forum.";
  }
- return "🤖 Je peux t'aider sur Tra-Tech : demande-moi par exemple « Combien coûte un plombier à Bonabéri ? », « Comment je m'inscris ? » ou « C'est combien le Premium ? »";
+ if(/(prix|tarif|coute|combien)/.test(tc))return "💰 Dis-moi le métier et le quartier, je te donne le prix le moins cher et le plus cher parmi les inscrits. Exemple : combien coûte un électricien à Akwa ?";
+ return "🤖 Ça concerne Tra-Tech, mais je n'ai pas encore appris cette réponse. Demande-moi les prix d'un métier, le Premium, l'inscription, l'abonnement, l'installation ou le forum. Et la famille du forum peut aussi te répondre.";
 }
 function publierAvis(){let msg=document.getElementById('forumMessage').value.trim();if(!msg)return;
 let t=' '+normaliserLia(msg)+' ';
-let interdits=['connard','salope','pute','encule','batard','nique ta','fils de pute','http','www ','wa me','t me','gagner de l argent facile'];
+let interdits=['connard','salope','pute','encule','batard','nique ta','fils de pute','chevre','chien','porc','singe','idiot','imbecile','bete','fou','sorcier','http','www ','wa me','t me','gagner de l argent facile'];
 if(interdits.some(m=>t.includes(m))){alert("🛡️ Lia a bloqué ce message : insultes, liens et arnaques sont interdits dans le forum Tra-Tech.");return;}
 let nom=monNomForum();
 let avis={nom:nom,message:msg,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()};
-let dansLeVide=!reponseA;
+let dansLeVide=!reponseA||reponseA.nom.indexOf('Lia')===0;
+let contexte=reponseA?reponseA.message:'';
 if(reponseA)avis.reponseA=reponseA;
 db.ref('forum').push(avis);signalerForum(avis.timestamp);
+if(dansLeVide){let reponse=analyserLia(msg,contexte);if(reponse)repondreLia(msg,reponse,nom);}
 document.getElementById('forumMessage').value='';annulerReponse();
-if(dansLeVide){let reponse=analyserLia(msg);if(reponse)repondreLia(msg,reponse,nom);}
                       }
 
 function ouvrirImageForum(blob){
