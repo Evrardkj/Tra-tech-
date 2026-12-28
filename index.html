@@ -658,7 +658,7 @@ function analyserLia(msg,contexte){
  }
  if(/(prix|tarif|coute|combien)/.test(tc))return "💰 Dis-moi le métier et le quartier, je te donne le prix le moins cher et le plus cher parmi les inscrits. Exemple : combien coûte un électricien à Akwa ?";
  if(/tratech/.test(tc))return "⚡ Tra-Tech, c'est l'application des travailleurs de Douala : tu cherches un métier dans ton quartier, tu compares les prix, tu appelles. Demande-moi par exemple les prix d'un plombier, le Premium ou comment t'inscrire.";
- return "🤖 Ça concerne Tra-Tech, mais je n'ai pas encore appris cette réponse. Demande-moi les prix d'un métier, le Premium, l'inscription, l'abonnement, l'installation ou le forum. Et la famille du forum peut aussi te répondre.";
+ return null;
 }
 function publierAvis(){let msg=document.getElementById('forumMessage').value.trim();if(!msg)return;
 let t=' '+normaliserLia(msg)+' ';
