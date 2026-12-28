@@ -670,7 +670,7 @@ let dansLeVide=!reponseA||reponseA.nom.indexOf('Lia')===0;
 let contexte=reponseA?reponseA.message:'';
 if(reponseA)avis.reponseA=reponseA;
 db.ref('forum').push(avis);signalerForum(avis.timestamp);
-if(dansLeVide){let reponse=analyserLia(msg,contexte);if(reponse)repondreLia(msg,reponse,nom);else fetch('https://lia-tratech.evrakam41.workers.dev/?q='+encodeURIComponent(msg)).then(r=>r.json()).then(d=>{if(d.reponse)repondreLia(msg,d.reponse,nom);}).catch(()=>{});}
+if(dansLeVide){let reponse=analyserLia(msg,contexte);if(reponse)repondreLia(msg,reponse,nom);else fetch('https://lia-tratech.evrakam41.workers.dev/?q='+encodeURIComponent((contexte?'Tu viens de dire: '+contexte+' | On te repond: ':'')+msg).then(r=>r.json()).then(d=>{if(d.reponse)repondreLia(msg,d.reponse,nom);}).catch(()=>{});}
 document.getElementById('forumMessage').value='';annulerReponse();
                       }
 
