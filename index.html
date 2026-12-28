@@ -569,9 +569,55 @@ async function changerNomForum(){
 function repondreMessage(nom,message){reponseA={nom,message};let z=document.getElementById('zoneReponse');z.style.display='block';
 z.innerHTML='↩️ Réponse à <b>'+esc(nom)+'</b> : '+esc(message)+' <span onclick="annulerReponse()" style="float:right;cursor:pointer">✕</span>';document.getElementById('forumMessage').focus();}
 function annulerReponse(){reponseA=null;document.getElementById('zoneReponse').style.display='none';}
+function normaliserLia(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function prixLia(n){return Number(n||0).toLocaleString('fr-FR')+' FCFA';}
+function repondreLia(question,reponse,nom){
+ setTimeout(function(){
+  let ts=Date.now();
+  db.ref('forum').push({nom:'Lia 🤖',message:reponse,deviceId:'lia_bot',date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:ts,reponseA:{nom:nom,message:question}});
+  signalerForum(ts);
+ },900);
+}
+function analyserLia(msg){
+ let t=' '+normaliserLia(msg)+' ';
+ let estQuestion=/\?/.test(msg)||/(^| )(combien|comment|pourquoi|quand|ou|qui|quel|quelle|quels|quelles|est ce que|je cherche|je veux|j ai besoin|besoin d|connaissez|connait|y a t il|il y a)( |$)/.test(t);
+ if(!estQuestion)return null;
+ let metier=METIERS.find(m=>t.includes(' '+normaliserLia(m).split(' ')[0]));
+ let quartier=QUARTIERS.find(q=>t.includes(normaliserLia(q)));
+ let sujetAppli=metier||quartier||/(tra tech|tratech|premium|abonnement|inscri|profil|payer|paiement|prix|combien coute|travailleur|metier|forum|installer|application|favori|service client|momo|orange money|gratuit)/.test(t);
+ if(!sujetAppli)return "Ça, je ne sais pas 😅 Demande à la famille du forum, quelqu'un va te répondre.";
+ if(/premium/.test(t))return "👑 Le Premium coûte 1 000 FCFA pour 30 jours. Tu passes en haut de la liste. Clique sur 👑 Payer en bas, paie par MTN MoMo ou Orange Money, puis envoie la capture au Fondateur.";
+ if(/abonnement|payer|paiement|momo|orange money/.test(t))return "🎁 L'inscription est gratuite pendant 2 mois. Après, c'est 1 000 FCFA par mois, avec 5 jours de délai. Pour payer, clique sur 👑 Payer en bas et envoie la capture de ton paiement.";
+ if(/inscri|profil|ajouter/.test(t))return "➕ Pour t'inscrire, clique sur + Ajouter Travailleur, mets ta photo, ton nom, ton métier, ton quartier, ton prix et ton numéro WhatsApp avec 237. C'est gratuit pendant 2 mois.";
+ if(/installer|application/.test(t))return "📲 Clique sur le bouton vert Installer l'application. Sur iPhone : Safari, Partager, puis Sur l'écran d'accueil.";
+ if(/forum/.test(t))return "💬 Le forum est réservé aux travailleurs inscrits sur Tra-Tech. Ajoute d'abord ton profil, c'est gratuit pendant 2 mois.";
+ if(metier){
+  let liste=travailleurs.filter(x=>estVisible(x)&&x.metier===metier&&(!quartier||x.quartier===quartier)).sort((a,b)=>(a.prix||0)-(b.prix||0));
+  let lieu=quartier?' à '+quartier:' à Douala';
+  if(!liste.length)return "😅 Pour le moment, je n'ai aucun "+metier.toLowerCase()+" inscrit"+lieu+" sur Tra-Tech. Demande à la famille du forum, ou essaie un autre quartier.";
+  let bas=liste[0],haut=liste[liste.length-1];
+  if(liste.length===1)return "🔎 J'ai 1 "+metier.toLowerCase()+" inscrit"+lieu+" : "+bas.nom+", à partir de "+prixLia(bas.prix)+". Tu le trouves sur l'accueil en cherchant "+metier+".";
+  return "🔎 J'ai "+liste.length+" "+metier.toLowerCase()+"s inscrits"+lieu+". Les prix vont de "+prixLia(bas.prix)+" pour le moins cher ("+bas.nom+") jusqu'à "+prixLia(haut.prix)+" pour le plus cher ("+haut.nom+"). Le moins cher est sur l'accueil si tu cherches "+metier+(quartier?' et le quartier '+quartier:'')+".";
+ }
+ if(quartier){
+  let liste=travailleurs.filter(x=>estVisible(x)&&x.quartier===quartier);
+  return liste.length?"📍 À "+quartier+", j'ai "+liste.length+" travailleur(s) inscrit(s) sur Tra-Tech. Dis-moi le métier que tu cherches, par exemple : combien coûte un plombier à "+quartier+" ?":"😅 Je n'ai encore aucun travailleur inscrit à "+quartier+". Essaie un quartier voisin sur l'accueil.";
+ }
+ return "🤖 Je peux t'aider sur Tra-Tech : demande-moi par exemple « Combien coûte un plombier à Bonabéri ? », « Comment je m'inscris ? » ou « C'est combien le Premium ? »";
+}
 function publierAvis(){let msg=document.getElementById('forumMessage').value.trim();if(!msg)return;
-let avis={nom:monNomForum(),message:msg,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()};
-if(reponseA)avis.reponseA=reponseA;db.ref('forum').push(avis);signalerForum(avis.timestamp);document.getElementById('forumMessage').value='';annulerReponse();}
+let t=' '+normaliserLia(msg)+' ';
+let interdits=['connard','salope','pute','encule','batard','nique ta','fils de pute','http','www ','wa me','t me','gagner de l argent facile'];
+if(interdits.some(m=>t.includes(m))){alert("🛡️ Lia a bloqué ce message : insultes, liens et arnaques sont interdits dans le forum Tra-Tech.");return;}
+let nom=monNomForum();
+let avis={nom:nom,message:msg,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()};
+let dansLeVide=!reponseA;
+if(reponseA)avis.reponseA=reponseA;
+db.ref('forum').push(avis);signalerForum(avis.timestamp);
+document.getElementById('forumMessage').value='';annulerReponse();
+if(dansLeVide){let reponse=analyserLia(msg);if(reponse)repondreLia(msg,reponse,nom);}
+                      }
+
 function ouvrirImageForum(blob){
  return new Promise(function(resolve,reject){
   if('createImageBitmap' in window){
