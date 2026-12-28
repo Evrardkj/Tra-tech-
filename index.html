@@ -86,6 +86,7 @@ body.sombre #zoneCapture{background:#1e3a5f!important;color:#93c5fd!important}
 </style>
 </head>
 <body>
+ <script>window.addEventListener('error',function(e){alert('ERREUR: '+e.message+' ligne '+e.lineno);});</script>
 <div id="no-internet" style="display:none;position:fixed;inset:0;background:#fff;color:#0f2040;z-index:999;text-align:center;padding-top:120px"><h1 style="font-size:50px">📵</h1><h2>Pas de connexion internet</h2><button onclick="location.reload()" style="margin-top:20px;background:#2563eb;color:#fff;border:none;padding:14px 22px;border-radius:14px;font-weight:800">🔄 RÉESSAYER</button></div>
 <div id="ecranBloque" style="display:none;position:fixed;inset:0;background:#fff;color:#0f2040;z-index:500;padding:25px;overflow-y:auto;text-align:center">
 <h1 style="font-size:55px;margin-top:40px">🔒</h1><h2>Ton abonnement est terminé</h2>
