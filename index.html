@@ -889,16 +889,17 @@ memoireLire('forum_messages').then(function(c){forumPrecharge=c||[];});
 function texteMessage(cle){let e=dernieresEntrees.find(x=>x[0]===cle);return e?(e[1].message||''):'';}
 async function copierMessage(cle){try{await navigator.clipboard.writeText(texteMessage(cle));alert('Message copié ✅');}catch(e){alert('Copie impossible');}}
 async function partagerMessage(cle){let t=texteMessage(cle);if(navigator.share){try{await navigator.share({text:t});}catch(e){}}else copierMessage(cle);}
-let swipeX=0,swipeY=0,swipeActif=false,timerMaintien=null;
-function voterMessage(cle,type){clearTimeout(timerMaintien);document.querySelectorAll('.barreReac').forEach(b=>b.style.display='none');let id=monIdForum();db.ref('forum/'+cle+'/reactions/'+id).transaction(function(v){return v===type?null:type;});}
-function debutSwipe(e,el){swipeX=e.touches[0].clientX;swipeY=e.touches[0].clientY;swipeActif=true;el.style.transition='none';el.style.transform='translateX(1px)';requestAnimationFrame(function(){if(swipeActif)el.style.transform='';});
-timerMaintien=setTimeout(function(){if(navigator.vibrate)navigator.vibrate(40);document.querySelectorAll('.barreReac').forEach(b=>b.style.display='none');let barre=el.querySelector('.barreReac');if(barre)barre.style.display='flex';swipeActif=false;el.style.transform='';},500);}
+let swipeX=0,swipeY=0,swipeActif=false,timerMaintien=null,timerReveil=null;
+function debutSwipe(e,el){swipeX=e.touches[0].clientX;swipeY=e.touches[0].clientY;swipeActif=true;el.style.transition='none';el.style.willChange='transform';
+clearInterval(timerReveil);let n=0;
+timerReveil=setInterval(function(){n++;el.style.transform='translateX('+(n%2)+'px)';},80);
+timerMaintien=setTimeout(function(){clearInterval(timerReveil);if(navigator.vibrate)navigator.vibrate(40);document.querySelectorAll('.barreReac').forEach(b=>b.style.display='none');let barre=el.querySelector('.barreReac');if(barre)barre.style.display='flex';swipeActif=false;el.style.transform='';},500);}
 function bougerSwipe(e,el){let dx=e.touches[0].clientX-swipeX,dy=Math.abs(e.touches[0].clientY-swipeY);
-if(Math.abs(dx)>25||dy>25)clearTimeout(timerMaintien);
+if(Math.abs(dx)>25||dy>25){clearTimeout(timerMaintien);clearInterval(timerReveil);}
 if(!swipeActif)return;
 if(dy>30&&dy>dx){swipeActif=false;el.style.transform='';return;}
-if(dx>0)el.style.transform='translateX('+Math.min(dx,80)+'px)';}
-function finSwipe(e,el){clearTimeout(timerMaintien);if(!swipeActif)return;swipeActif=false;let dx=e.changedTouches[0].clientX-swipeX;
+if(dx>25)el.style.transform='translateX('+Math.min(dx,80)+'px)';}
+function finSwipe(e,el){clearTimeout(timerMaintien);clearInterval(timerReveil);if(!swipeActif)return;swipeActif=false;let dx=e.changedTouches[0].clientX-swipeX;
 el.style.transition='transform .2s';el.style.transform='';
 if(dx>60){let ent=dernieresEntrees.find(x=>x[0]===el.dataset.cle);if(ent){if(navigator.vibrate)navigator.vibrate(30);repondreMessage(ent[1].nom,ent[1].message||'');}}}
 function afficherAvis(force){let div=document.getElementById('listeAvis');
