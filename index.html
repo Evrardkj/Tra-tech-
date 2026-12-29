@@ -886,6 +886,10 @@ async function nettoyerForum(){
  }catch(e){}
 }
 memoireLire('forum_messages').then(function(c){forumPrecharge=c||[];});
+ function texteMessage(cle){let e=dernieresEntrees.find(x=>x[0]===cle);return e?(e[1].message||''):'';}
+async function copierMessage(cle){try{await navigator.clipboard.writeText(texteMessage(cle));alert('Message copié ✅');}catch(e){alert('Copie impossible');}}
+async function partagerMessage(cle){let t=texteMessage(cle);if(navigator.share){try{await navigator.share({text:t});}catch(e){}}else copierMessage(cle);}
+function voterMessage(cle,type){let id=monIdForum();db.ref('forum/'+cle+'/reactions/'+id).transaction(function(v){return v===type?null:type;});}
 function afficherAvis(force){let div=document.getElementById('listeAvis');
 function montrer(entries){dernieresEntrees=entries;let monId=monIdForum(),sombre=localStorage.getItem('tratech_theme')==='sombre';
 if(!entries.length){div.innerHTML='<p style="text-align:center;background:white;padding:10px;border-radius:10px;color:#111">Aucun message. Sois le premier !</p>';return;}
@@ -900,7 +904,16 @@ let aud='';
 if(a.audio)aud='<br><audio controls src="'+a.audio+'" style="width:1900px;max-width:100%;margin-top:6px"></audio>';
 else if(a.hasAudio&&a.audioLocal)aud='<br><audio id="audio-'+cle+'" controls src="'+a.audioLocal+'" style="width:1900px;max-width:100%;margin-top:6px"></audio>';
 else if(a.hasAudio)aud='<br><button onclick="ecouterVocal(\''+cle+'\',this)" style="background:#25D366;color:#fff;border:none;padding:10px 16px;border-radius:100px;font-weight:800;margin-top:6px;cursor:pointer">▶️ Écouter le vocal ('+(a.duree||'?')+'s)</button>';
-return '<div style="background:'+fond+';color:'+texte+';max-width:85%;width:fit-content;padding:8px 10px;border-radius:12px;margin-bottom:8px;overflow-wrap:break-word;'+cote+'"><b style="font-size:13px;color:#53bdeb">'+esc(a.nom)+badge+'</b>'+cit+'<p style="margin:5px 0;font-size:14px">'+esc(a.message||'')+'</p>'+img+aud+'<div style="text-align:right;font-size:11px;color:#8696a0">'+esc(a.date||'')+(moi?' ✓✓':'')+'</div><div style="display:flex;gap:12px;justify-content:flex-end"><span onclick="repondreMessage(\''+esc(a.nom).replace(/'/g,"\\'")+'\',\''+esc(a.message||'').replace(/'/g,"\\'")+'\')" style="font-size:11px;color:#2563eb;cursor:pointer">↩️ Répondre</span>'+((moi||estFondateur())?'<span onclick="supprimerMessage(\''+cle+'\',\''+esc(a.nom).replace(/'/g,"\\'")+'\')" style="font-size:11px;color:red;cursor:pointer">🗑️ Supprimer</span>':'')+'</div></div>';}).join('');
+let reac=a.reactions||{},nbLike=Object.values(reac).filter(v=>v==='like').length,nbDislike=Object.values(reac).filter(v=>v==='dislike').length,monVote=reac[monId]||'';
+let actions='<div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px">'
++'<span onclick="copierMessage(\''+cle+'\')" style="font-size:11px;color:#2563eb;cursor:pointer">📋 Copier</span>'
++'<span onclick="partagerMessage(\''+cle+'\')" style="font-size:11px;color:#2563eb;cursor:pointer">↗️ Partager</span>'
++'<span onclick="voterMessage(\''+cle+'\',\'like\')" style="font-size:12px;cursor:pointer;opacity:'+(monVote==='like'?'1':'.55')+'">👍 '+(nbLike||'')+'</span>'
++'<span onclick="voterMessage(\''+cle+'\',\'dislike\')" style="font-size:12px;cursor:pointer;opacity:'+(monVote==='dislike'?'1':'.55')+'">👎 '+(nbDislike||'')+'</span>'
++'<span onclick="repondreMessage(\''+esc(a.nom).replace(/'/g,"\\'")+'\',\''+esc(a.message||'').replace(/'/g,"\\'")+'\')" style="font-size:11px;color:#2563eb;cursor:pointer">↩️ Répondre</span>'
++((moi||estFondateur())?'<span onclick="supprimerMessage(\''+cle+'\',\''+esc(a.nom).replace(/'/g,"\\'")+'\')" style="font-size:11px;color:red;cursor:pointer">🗑️ Supprimer</span>':'')
++'</div>';
+return '<div style="background:'+fond+';color:'+texte+';max-width:85%;width:fit-content;padding:8px 10px;border-radius:12px;margin-bottom:8px;overflow-wrap:break-word;'+cote+'"><b style="font-size:13px;color:#53bdeb">'+esc(a.nom)+badge+'</b>'+cit+'<p style="margin:5px 0;font-size:14px">'+esc(a.message||'')+'</p>'+img+aud+'<div style="text-align:right;font-size:11px;color:#8696a0">'+esc(a.date||'')+(moi?' ✓✓':'')+'</div>'+actions+'</div>';}).join('');
 div.scrollTop=div.scrollHeight;}
 if(force){montrer(dernieresEntrees);return;}if(forumEcoute)return;forumEcoute=true;
 (async function(){
@@ -911,6 +924,10 @@ if(force){montrer(dernieresEntrees);return;}if(forumEcoute)return;forumEcoute=tr
  q.on('child_added',function(snap){
   if(!forumCache.some(e=>e[0]===snap.key))forumCache.push([snap.key,snap.val()]);
   forumCache=forumCache.slice(-100);montrer(forumCache);memoireEcrire('forum_messages',forumCache);
+ });
+ q.on('child_changed',function(snap){
+  let i=forumCache.findIndex(e=>e[0]===snap.key);
+  if(i>=0){let ancien=forumCache[i][1];forumCache[i]=[snap.key,Object.assign({},snap.val(),{audioLocal:ancien.audioLocal})];montrer(forumCache);memoireEcrire('forum_messages',forumCache);}
  });
  q.on('child_removed',function(snap){
   forumCache=forumCache.filter(e=>e[0]!==snap.key);montrer(forumCache);memoireEcrire('forum_messages',forumCache);
