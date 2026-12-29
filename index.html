@@ -892,6 +892,15 @@ async function partagerMessage(cle){let t=texteMessage(cle);if(navigator.share){
 let swipeX=0,swipeY=0,swipeActif=false,timerMaintien=null,timerReveil=null
  function voterMessage(cle,type){clearTimeout(timerMaintien);clearInterval(timerReveil);document.querySelectorAll('.barreReac').forEach(b=>b.style.display='none');let id=monIdForum();db.ref('forum/'+cle+'/reactions/'+id).transaction(function(v){return v===type?null:type;});}
  document.addEventListener('touchstart',function(e){if(!e.target.closest('.barreReac'))document.querySelectorAll('.barreReac').forEach(b=>b.style.display='none');},true);
+ let dernierSignalEcriture=0;
+setInterval(function(){let champ=document.getElementById('forumMessage');if(!champ||champ.dataset.ecriture)return;champ.dataset.ecriture='1';
+let info=document.createElement('div');info.id='enTrainEcrire';info.style.cssText='font-size:12px;color:#25D366;font-style:italic;padding:2px 10px;min-height:16px';
+champ.parentNode.insertBefore(info,champ);
+champ.addEventListener('input',function(){let maintenant=Date.now();if(maintenant-dernierSignalEcriture<2000)return;dernierSignalEcriture=maintenant;
+let ref=db.ref('forumTyping/'+monIdForum());ref.set({nom:monNomForum(),t:maintenant});ref.onDisconnect().remove();});
+db.ref('forumTyping').on('value',function(snap){let autres=[];snap.forEach(function(enfant){let v=enfant.val();if(enfant.key!==monIdForum()&&Date.now()-v.t<4000)autres.push(v.nom);});
+let el=document.getElementById('enTrainEcrire');if(el)el.textContent=autres.length?autres.join(', ')+(autres.length>1?' sont en train d\'écrire...':' est en train d\'écrire...'):'';});
+},1000);
 function debutSwipe(e,el){swipeX=e.touches[0].clientX;swipeY=e.touches[0].clientY;swipeActif=true;el.style.transition='none';el.style.willChange='transform';
 clearInterval(timerReveil);let n=0;
 timerReveil=setInterval(function(){n++;el.style.transform='translateX('+(n%2)+'px)';},80);
