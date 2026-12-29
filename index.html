@@ -890,6 +890,14 @@ memoireLire('forum_messages').then(function(c){forumPrecharge=c||[];});
 async function copierMessage(cle){try{await navigator.clipboard.writeText(texteMessage(cle));alert('Message copié ✅');}catch(e){alert('Copie impossible');}}
 async function partagerMessage(cle){let t=texteMessage(cle);if(navigator.share){try{await navigator.share({text:t});}catch(e){}}else copierMessage(cle);}
 function voterMessage(cle,type){let id=monIdForum();db.ref('forum/'+cle+'/reactions/'+id).transaction(function(v){return v===type?null:type;});}
+ let swipeX=0,swipeY=0,swipeActif=false;
+function debutSwipe(e,el){swipeX=e.touches[0].clientX;swipeY=e.touches[0].clientY;swipeActif=true;el.style.transition='none';}
+function bougerSwipe(e,el){if(!swipeActif)return;let dx=e.touches[0].clientX-swipeX,dy=Math.abs(e.touches[0].clientY-swipeY);
+if(dy>30&&dy>dx){swipeActif=false;el.style.transform='';return;}
+if(dx>0)el.style.transform='translateX('+Math.min(dx,80)+'px)';}
+function finSwipe(e,el){if(!swipeActif)return;swipeActif=false;let dx=e.changedTouches[0].clientX-swipeX;
+el.style.transition='transform .2s';el.style.transform='';
+if(dx>60){let ent=dernieresEntrees.find(x=>x[0]===el.dataset.cle);if(ent){if(navigator.vibrate)navigator.vibrate(30);repondreMessage(ent[1].nom,ent[1].message||'');}}}
 function afficherAvis(force){let div=document.getElementById('listeAvis');
 function montrer(entries){dernieresEntrees=entries;let monId=monIdForum(),sombre=localStorage.getItem('tratech_theme')==='sombre';
 if(!entries.length){div.innerHTML='<p style="text-align:center;background:white;padding:10px;border-radius:10px;color:#111">Aucun message. Sois le premier !</p>';return;}
@@ -904,16 +912,23 @@ let aud='';
 if(a.audio)aud='<br><audio controls src="'+a.audio+'" style="width:1900px;max-width:100%;margin-top:6px"></audio>';
 else if(a.hasAudio&&a.audioLocal)aud='<br><audio id="audio-'+cle+'" controls src="'+a.audioLocal+'" style="width:1900px;max-width:100%;margin-top:6px"></audio>';
 else if(a.hasAudio)aud='<br><button onclick="ecouterVocal(\''+cle+'\',this)" style="background:#25D366;color:#fff;border:none;padding:10px 16px;border-radius:100px;font-weight:800;margin-top:6px;cursor:pointer">▶️ Écouter le vocal ('+(a.duree||'?')+'s)</button>';
-let reac=a.reactions||{},nbLike=Object.values(reac).filter(v=>v==='like').length,nbDislike=Object.values(reac).filter(v=>v==='dislike').length,monVote=reac[monId]||'';
-let actions='<div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px">'
+let reac=a.reactions||{};
+let emojis=['👍','❤️','🙏','😢'];
+let total=Object.keys(reac).length;
+let monVote=reac[monId]||'';
+if(monVote==='like')monVote='👍'; if(monVote==='dislike')monVote='👎';
+let pilule='<div style="position:absolute;left:8px;bottom:-13px;background:'+(sombre?'#1f2c34':'#fff')+';border:1px solid rgba(0,0,0,.15);border-radius:100px;padding:2px 8px;display:flex;gap:5px;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.25);z-index:2">'
++emojis.map(function(e){let actif=monVote===e;return '<span onclick="voterMessage(\''+cle+'\',\''+e+'\')" style="font-size:14px;cursor:pointer;padding:1px 3px;border-radius:100px;background:'+(actif?'#dbeafe':'transparent')+';outline:'+(actif?'1.5px solid #2563eb':'none')+'">'+e+'</span>';}).join('')
++(total?'<span style="font-size:12px;color:'+(sombre?'#e9edef':'#111')+'">'+total+'</span>':'')
++'</div>';
+let actions='<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:nowrap;white-space:nowrap;margin-top:4px">'
 +'<span onclick="copierMessage(\''+cle+'\')" style="font-size:11px;color:#2563eb;cursor:pointer">📋 Copier</span>'
 +'<span onclick="partagerMessage(\''+cle+'\')" style="font-size:11px;color:#2563eb;cursor:pointer">↗️ Partager</span>'
-+'<span onclick="voterMessage(\''+cle+'\',\'like\')" style="font-size:12px;cursor:pointer;opacity:'+(monVote==='like'?'1':'.55')+'">👍 '+(nbLike||'')+'</span>'
-+'<span onclick="voterMessage(\''+cle+'\',\'dislike\')" style="font-size:12px;cursor:pointer;opacity:'+(monVote==='dislike'?'1':'.55')+'">👎 '+(nbDislike||'')+'</span>'
-+'<span onclick="repondreMessage(\''+esc(a.nom).replace(/'/g,"\\'")+'\',\''+esc(a.message||'').replace(/'/g,"\\'")+'\')" style="font-size:11px;color:#2563eb;cursor:pointer">↩️ Répondre</span>'
+
 +((moi||estFondateur())?'<span onclick="supprimerMessage(\''+cle+'\',\''+esc(a.nom).replace(/'/g,"\\'")+'\')" style="font-size:11px;color:red;cursor:pointer">🗑️ Supprimer</span>':'')
 +'</div>';
-return '<div style="background:'+fond+';color:'+texte+';max-width:85%;width:fit-content;padding:8px 10px;border-radius:12px;margin-bottom:8px;overflow-wrap:break-word;'+cote+'"><b style="font-size:13px;color:#53bdeb">'+esc(a.nom)+badge+'</b>'+cit+'<p style="margin:5px 0;font-size:14px">'+esc(a.message||'')+'</p>'+img+aud+'<div style="text-align:right;font-size:11px;color:#8696a0">'+esc(a.date||'')+(moi?' ✓✓':'')+'</div>'+actions+'</div>';}).join('');
+return '<div data-cle="'+cle+'" ontouchstart="debutSwipe(event,this)" ontouchmove="bougerSwipe(event,this)" ontouchend="finSwipe(event,this)" style="position:relative;background:'+fond+';color:'+texte+';max-width:85%;width:fit-content;padding:8px 10px 14px;border-radius:12px;margin-bottom:20px;overflow-wrap:break-word;'+cote+'"><b style="font-size:13px;color:#53bdeb">'+esc(a.nom)+badge+'</b>'+cit+'<p style="margin:5px 0;font-size:14px">'+esc(a.message||'')+'</p>'+img+aud+'<div style="text-align:right;font-size:11px;color:#8696a0">'+esc(a.date||'')+(moi?' ✓✓':'')+'</div>'+actions+pilule+'</div>';}).join('');
+
 div.scrollTop=div.scrollHeight;}
 if(force){montrer(dernieresEntrees);return;}if(forumEcoute)return;forumEcoute=true;
 (async function(){
