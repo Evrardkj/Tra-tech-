@@ -593,7 +593,7 @@ function corrigerLia(texte){
    let d=Math.min(distanceLia(w,mot),distanceLia(sonLia(w),sonLia(mot)));
    if(d<score){score=d;meilleur=mot;}
   }
-  let limite=w.length<=4?1:(w.length<=7?2:3);
+  let limite=w.length<=7?1:2;
   return score<=limite?meilleur:w;
  }).join(' ');
 }
