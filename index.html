@@ -666,7 +666,7 @@ let interdits=['connard','salope','pute','encule','batard','nique ta','fils de p
 if(interdits.some(m=>t.includes(m))){alert("🛡️ Lia a bloqué ce message : insultes, liens et arnaques sont interdits dans le forum Tra-Tech.");return;}
 let nom=monNomForum();
 let avis={nom:nom,message:msg,deviceId:monIdForum(),date:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),timestamp:Date.now()};
-let dansLeVide=!reponseA||reponseA.nom.indexOf('Lia')===0;
+let dansLeVide=(!reponseA||reponseA.nom.indexOf('Lia')===0)&&!/^(d'accord|daccord|ok|okay|oui|non|merci|super|parfait|compris|bien|cool|ah ok)[!. ]*$/i.test(msg.trim());
 let contexte=reponseA?reponseA.message:'';
 if(reponseA)avis.reponseA=reponseA;
 db.ref('forum').push(avis);signalerForum(avis.timestamp);
