@@ -939,7 +939,7 @@ if(force){montrer(dernieresEntrees);return;}if(forumEcoute)return;forumEcoute=tr
  forumCache=(forumPrecharge||await memoireLire('forum_messages')||[]).filter(e=>(e[1].timestamp||0)>=Date.now()-86400000);
  if(forumCache.length)montrer(forumCache);
  let dernierTs=forumCache.length?Math.max.apply(null,forumCache.map(e=>e[1].timestamp||0)):0;
- let q=db.ref('forum').orderByChild('timestamp').startAt(Math.max(Date.now()-86400000,dernierTs+1)).limitToLast(100);
+ let q=db.ref('forum').orderByChild('timestamp').startAt(Date.now()-86400000).limitToLast(100);
  q.on('child_added',function(snap){
   if(!forumCache.some(e=>e[0]===snap.key))forumCache.push([snap.key,snap.val()]);
   forumCache=forumCache.slice(-100);montrer(forumCache);memoireEcrire('forum_messages',forumCache);
