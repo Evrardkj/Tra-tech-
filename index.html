@@ -889,7 +889,8 @@ memoireLire('forum_messages').then(function(c){forumPrecharge=c||[];});
 function texteMessage(cle){let e=dernieresEntrees.find(x=>x[0]===cle);return e?(e[1].message||''):'';}
 async function copierMessage(cle){try{await navigator.clipboard.writeText(texteMessage(cle));alert('Message copié ✅');}catch(e){alert('Copie impossible');}}
 async function partagerMessage(cle){let t=texteMessage(cle);if(navigator.share){try{await navigator.share({text:t});}catch(e){}}else copierMessage(cle);}
-let swipeX=0,swipeY=0,swipeActif=false,timerMaintien=null,timerReveil=null;
+let swipeX=0,swipeY=0,swipeActif=false,timerMaintien=null,timerReveil=null
+ function voterMessage(cle,type){clearTimeout(timerMaintien);clearInterval(timerReveil);document.querySelectorAll('.barreReac').forEach(b=>b.style.display='none');let id=monIdForum();db.ref('forum/'+cle+'/reactions/'+id).transaction(function(v){return v===type?null:type;});}
 function debutSwipe(e,el){swipeX=e.touches[0].clientX;swipeY=e.touches[0].clientY;swipeActif=true;el.style.transition='none';el.style.willChange='transform';
 clearInterval(timerReveil);let n=0;
 timerReveil=setInterval(function(){n++;el.style.transform='translateX('+(n%2)+'px)';},80);
