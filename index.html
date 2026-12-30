@@ -612,7 +612,7 @@ function analyserLia(msg,contexte){
  let quartier=QUARTIERS.find(q=>tc.includes(normaliserLia(q)));
  if(!quartier&&ressembleLia(tc,'bonaberi'))quartier='Bonabéri';
  if(!quartier&&ressembleLia(tc,'akwa'))quartier='Akwa';
- créé?
+ 
   if(/(qui a cree|qui a fait|fondateur|patron|createur|evrard|kamsu)/.test(tc))return "👨‍💻 J'ai été créée par Evrard Kamsu, le fondateur de Tra-Tech. C'est un jeune étudiant en génie logiciel à l'IUGET de Bonamoussadi, à Douala au Cameroun, passionné par l'informatique et le développement. Il a créé Tra-Tech, une application qui réunit les techniciens au même endroit : tu choisis ton quartier, tu choisis le métier dont tu as besoin, et tu appelles directement le technicien. Avec son équipe, c'est lui qui valide les paiements, surveille l'application et assure sa maintenance constante. 🚀";
  let parlePremium=ressembleLia(tc,'premium')||/(premi|en haut de la liste|premier de la liste|devant les autres|couronne)/.test(tc);
  let sujetAppli=metier||quartier||parlePremium||/(tratech|tra tech|abonnement|abonner|inscription|inscrire|enregistrer|ajouter|profil|compte|payer|paiement|paye|prix|tarif|coute|travailleur|ouvrier|artisan|metier|travail|forum|groupe|installer|telecharger|application|appli|fonctionnalite|favori|service client|momo|orange money|gratuit|fondateur|patron|createur|proprietaire|capture|valider|validation|photo|numero|whatsapp|appeler|contacter|joindre|signaler|arnaque|voleur|rembours|expire|bloque|disparu|supprimer|modifier|changer|vocal|message|notification|cloche|en ligne|connecte|iphone|android|apk|douala|quartier|cher|meilleur|disponible|urgent|avis|note|etoile|sombre|zoom)/.test(tc);
