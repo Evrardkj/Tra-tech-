@@ -986,7 +986,7 @@ var b=document.createElement('button');b.textContent=lang==='en'?'🇫🇷 FR':'
 b.style.cssText='background:#2563eb;color:#fff;border:none;padding:7px 12px;border-radius:100px;font-weight:900;font-size:13px;cursor:pointer';
 b.onclick=function(){localStorage.setItem('tratech_lang',lang==='en'?'fr':'en');location.reload()};
 function walk(root){if(lang!=='en'||!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
-while(n=w.nextNode()){if(n.parentNode&&/SCRIPT|STYLE/.test(n.parentNode.tagName))continue;var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+while(n=w.nextNode()){if(n.parentNode&&/SCRIPT|STYLE|OPTION/.test(n.parentNode.tagName))continue;var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
 if(root.querySelectorAll){root.querySelectorAll('[placeholder]').forEach(function(e){e.placeholder=tr(e.placeholder)});
 root.querySelectorAll('option').forEach(function(e){if(!e.value||e.value===e.textContent)e.value=e.textContent;e.textContent=tr(e.textContent)})}}
 var _a=window.alert,_c=window.confirm,_p=window.prompt;
