@@ -948,19 +948,22 @@ if(force){montrer(dernieresEntrees);return;}if(forumEcoute)return;forumEcoute=tr
 (async function(){
  forumCache=(forumPrecharge||await memoireLire('forum_messages')||[]).filter(e=>(e[1].timestamp||0)>=Date.now()-86400000);
  if(forumCache.length)montrer(dernieresEntrees=forumCache);
- let q=db.ref('forum').orderByChild('timestamp').startAt(Date.now()-86400000).limitToLast(100);
- q.on('child_added',function(snap){
+ let dernierTs=forumCache.reduce((m,e)=>Math.max(m,e[1].timestamp||0),0);
+let q=db.ref('forum').orderByChild('timestamp').startAt(Math.max(Date.now()-86400000,dernierTs+1)).limitToLast(100);
+q.on('child_added',function(snap){
   if(!forumCache.some(e=>e[0]===snap.key))forumCache.push([snap.key,snap.val()]);
   forumCache=forumCache.slice(-100);montrer(forumCache);memoireEcrire('forum_messages',forumCache);
  });
- q.on('child_changed',function(snap){
+let q2=db.ref('forum').orderByChild('timestamp').startAt(Date.now()-86400000);
+ q2.on('child_changed',function(snap){
   let i=forumCache.findIndex(e=>e[0]===snap.key);
   if(i>=0){let ancien=forumCache[i][1];forumCache[i]=[snap.key,Object.assign({},snap.val(),{audioLocal:ancien.audioLocal})];montrer(forumCache);memoireEcrire('forum_messages',forumCache);}
  });
- q.on('child_removed',function(snap){
+ q2.on('child_removed',function(snap){
   forumCache=forumCache.filter(e=>e[0]!==snap.key);montrer(forumCache);memoireEcrire('forum_messages',forumCache);
  });
-})();} 
+})();}
+
 
 </script>
 <button id="btnInstaller" style="position:fixed;bottom:92px;left:16px;background:#22c55e;color:#fff;border:none;padding:14px 17px;border-radius:100px;font-weight:800;z-index:30;box-shadow:0 6px 18px rgba(34,197,94,.4)">📲 Installer l'application</button>
