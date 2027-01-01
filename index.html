@@ -1010,7 +1010,9 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 </div>
 <div id="chatListe" style="padding:8px"></div>
 <div id="chatMessages" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;color:#111827"></div>
+  <div id="zoneReponseChat" style="display:none;background:white;border-left:4px solid #2563eb;padding:8px 12px;margin:0 8px;border-radius:10px;color:#111827;font-size:13px"></div>
 <div id="menuPhotoChat" style="display:none;padding:8px;gap:8px">
+ 
 <label style="flex:1;background:#2563eb;color:white;text-align:center;padding:14px;border-radius:14px;font-weight:800;cursor:pointer">📸 Prendre une photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="envoyerPhotoChat(this)"></label>
 <label style="flex:1;background:white;color:#111827;text-align:center;padding:14px;border-radius:14px;font-weight:800;cursor:pointer">🖼️ Galerie<input type="file" accept="image/*" style="display:none" onchange="envoyerPhotoChat(this)"></label>
 </div>
@@ -1070,11 +1072,13 @@ function chargerChat(numeroClient,titre){
     let monTel=localStorage.getItem('tratech_mon_tel');
     let jeSuisTravailleur=(monTel===chatTravailleur);
     let html='';
+        chatMsgs={};
     s.forEach(enfant=>{
-      let m=enfant.val();
+      let m=enfant.val(); chatMsgs[enfant.key]=m;
       let moi=(m.de==='travailleur')===jeSuisTravailleur;
-      let contenu=m.image?'<img src="'+m.image+'" style="width:200px;max-width:100%;border-radius:10px;display:block">':esc(m.texte||'');
-      html+='<div style="align-self:'+(moi?'flex-end':'flex-start')+';background:'+(moi?'#dcf8c6':'white')+';color:#111827;padding:8px 12px;border-radius:12px;margin:4px 0;max-width:80%;box-shadow:0 1px 2px rgba(0,0,0,.15)">'+contenu+'</div>';
+      let cit=m.reponseA?'<div style="background:rgba(0,0,0,.08);border-left:3px solid #2563eb;padding:5px 8px;border-radius:6px;font-size:12px;margin-bottom:5px"><b>'+esc(m.reponseA.nom)+'</b><br>'+esc(m.reponseA.message)+'</div>':'';
+      let contenu=m.image?'<div style="overflow:hidden;border-radius:10px;width:200px;max-width:100%"><img src="'+m.image+'" ontouchstart="debutZoom(event,this)" ontouchmove="bougerZoom(event,this)" ontouchend="finZoom(event,this)" style="width:200px;height:200px;max-width:100%;object-fit:contain;display:block;touch-action:none"></div>':esc(m.texte||'');
+      html+='<div data-cle="'+enfant.key+'" ontouchstart="debutSwipeChat(event,this)" ontouchmove="bougerSwipeChat(event,this)" ontouchend="finSwipeChat(event,this)" style="align-self:'+(moi?'flex-end':'flex-start')+';background:'+(moi?'#dcf8c6':'white')+';color:#111827;padding:8px 12px;border-radius:12px;margin:4px 0;max-width:80%;box-shadow:0 1px 2px rgba(0,0,0,.15);touch-action:pan-y">'+cit+contenu+'</div>';
     });
     let zone=document.getElementById('chatMessages');
     zone.innerHTML=html||'<p style="text-align:center;color:#64748b">Dis bonjour 👋</p>';
@@ -1090,8 +1094,9 @@ function pousserChat(champ){
     nomClient:c?c.nom:chatClient, numeroClient:chatClient,
     nomTravailleur:t?t.nom:'', dernier:champ.texte||'📷 Photo', timestamp:Date.now()
   });
-  champ.de=jeSuisTravailleur?'travailleur':'client';
+    champ.de=jeSuisTravailleur?'travailleur':'client';
   champ.timestamp=Date.now();
+  if(reponseChat){champ.reponseA=reponseChat;annulerReponseChat();}
   db.ref('chats/'+chatTravailleur+'/'+chatClient+'/messages').push(champ);
 }
 function envoyerChat(){
@@ -1117,8 +1122,28 @@ function envoyerPhotoChat(input){
     pousserChat({image:c.toDataURL('image/jpeg',0.7)});
   };img.src=r.result;};
   r.readAsDataURL(file); input.value='';
- function oublierIdentite(){
-  let monTel=localStorage.getItem('tratech_mon_tel');
+ 
+  let chatMsgs={},reponseChat=null,swipeChatX=0,swipeChatActif=false;
+function repondreChat(nom,message){
+  reponseChat={nom,message};
+  let z=document.getElementById('zoneReponseChat');
+  z.style.display='block';
+  z.innerHTML='<b>↩️ '+esc(nom)+'</b> : '+esc(message)+' <span style="float:right;cursor:pointer" onclick="annulerReponseChat()">✖</span>';
+  document.getElementById('chatTexte').focus();
+}
+function annulerReponseChat(){reponseChat=null;document.getElementById('zoneReponseChat').style.display='none';}
+function debutSwipeChat(e,el){swipeChatX=e.touches[0].clientX;swipeChatActif=true;el.style.transition='none';}
+function bougerSwipeChat(e,el){if(!swipeChatActif)return;let dx=e.touches[0].clientX-swipeChatX;if(dx>0)el.style.transform='translateX('+Math.min(dx,70)+'px)';}
+function finSwipeChat(e,el){
+  el.style.transition='transform .2s';el.style.transform='';
+  if(!swipeChatActif)return;swipeChatActif=false;
+  let dx=e.changedTouches[0].clientX-swipeChatX;
+  if(dx>60){let m=chatMsgs[el.dataset.cle];if(m){if(navigator.vibrate)navigator.vibrate(30);
+    let nom=(m.de==='travailleur')?(travailleurs.find(x=>x.tel===chatTravailleur)||{}).nom||'Travailleur':((JSON.parse(localStorage.getItem('tratech_client')||'null')||{}).nom||'Client');
+    repondreChat(nom,m.texte||'📷 Photo');}}
+     }
+  function oublierIdentite(){
+ let monTel=localStorage.getItem('tratech_mon_tel');
   if(!monTel)return;
   if(confirm('Ce téléphone est reconnu comme le numéro '+monTel+'.\n\nCe n\'est pas toi ? On oublie cette identité, et tu pourras te réenregistrer avec ton vrai numéro.')){
     localStorage.removeItem('tratech_mon_tel');
