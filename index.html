@@ -240,7 +240,7 @@ function afficher(){buildCats();verifierMonAbo();
   <div class="card-bottom">
    <div class="price">À partir de ${Number(t.prix||5000).toLocaleString('fr-FR')} FCFA</div>
    <a class="btn call" href="tel:+${t.tel}">📞 Appeler</a>
-   <a class="btn wa" href="#" onclick="ouvrirChat('${t.tel}');return false">💬 Discuter</a>
+   <a class="btn wa" href="#" onclick="ouvrirChat('${t.tel}');return false">${localStorage.getItem('tratech_mon_tel')===t.tel?'📩 Mes messages':'💬 Discuter'}</a>
   </div>
   <button class="btn want" onclick="ouvrirWant('${t.tel}')">📩 Je veux ce travailleur</button>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
@@ -1003,15 +1003,24 @@ if(n.nodeType===3){var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else i
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
  </script>
- <div class="modal" id="modalChat"><div class="box">
-<h2 id="chatTitre">💬 Discussion</h2>
-<div id="chatListe"></div>
-<div id="chatMessages" style="height:300px;overflow-y:auto;background:#f1f5f9;border-radius:12px;padding:10px;margin:10px 0"></div>
-<div style="display:flex;gap:6px">
-<input id="chatTexte" placeholder="Écris ton message..." style="flex:1;padding:12px;border-radius:12px;border:1px solid #ccc">
-<button class="save" style="width:auto;padding:12px 16px" onclick="envoyerChat()">➤</button>
+ <div id="popupChat" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#ece5dd;z-index:100;flex-direction:column">
+<div style="background:#2563eb;color:white;display:flex;align-items:center;padding:10px;gap:10px">
+<span onclick="fermerChat()" style="font-size:24px;cursor:pointer">←</span>
+<div style="flex:1"><b id="chatTitre">💬 Discussion</b><br><span style="font-size:12px" id="chatSousTitre">Tra-Tech</span></div>
 </div>
-<button class="close" onclick="fermerChat()">Fermer</button>
+<div id="chatListe" style="padding:8px"></div>
+<div id="chatMessages" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;color:#111827"></div>
+<div id="menuPhotoChat" style="display:none;padding:8px;gap:8px">
+<label style="flex:1;background:#2563eb;color:white;text-align:center;padding:14px;border-radius:14px;font-weight:800;cursor:pointer">📸 Prendre une photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="envoyerPhotoChat(this)"></label>
+<label style="flex:1;background:white;color:#111827;text-align:center;padding:14px;border-radius:14px;font-weight:800;cursor:pointer">🖼️ Galerie<input type="file" accept="image/*" style="display:none" onchange="envoyerPhotoChat(this)"></label>
+</div>
+<div style="padding:8px;display:flex;gap:8px;align-items:center">
+<div style="flex:1;background:white;border-radius:25px;display:flex;align-items:center;padding:5px 12px;min-width:0">
+<span>😊</span>
+<input id="chatTexte" placeholder="Message" style="flex:1;border:none;outline:none;padding:8px;font-size:15px;min-width:0;color:#111827" onkeydown="if(event.key==='Enter')envoyerChat()">
+<span style="font-size:20px;cursor:pointer" onclick="basculerMenuPhotoChat()">📷</span>
+</div>
+<button onclick="envoyerChat()" style="background:#2563eb;color:white;border:none;width:48px;height:48px;border-radius:50%;font-size:22px;flex-shrink:0">➤</button>
 </div></div>
 <script>
 let chatTravailleur=null,chatClient=null,chatRef=null;
@@ -1028,30 +1037,32 @@ function monClient(){
 }
 function ouvrirChat(telTravailleur){
   let monTel=localStorage.getItem('tratech_mon_tel');
-  chatTravailleur=telTravailleur;
-  document.getElementById('modalChat').style.display='block';
+  chatTravailleur=telTravailleur; chatClient=null;
+  document.getElementById('popupChat').style.display='flex';
   document.getElementById('chatListe').innerHTML='';
+  document.getElementById('chatMessages').innerHTML='';
   if(monTel===telTravailleur){
-    // C'est Dan qui ouvre : il voit la liste de ses clients
     document.getElementById('chatTitre').innerText='💬 Mes clients';
-    document.getElementById('chatMessages').innerHTML='Choisis un client ci-dessus 👆';
+    document.getElementById('chatSousTitre').innerText='Choisis un client';
     db.ref('chats/'+telTravailleur).once('value',s=>{
       let html='';
       s.forEach(enfant=>{
         let info=enfant.val().info||{};
-        html+='<button class="save" style="margin:4px 0;background:#0ea5e9" onclick="chargerChat(\''+enfant.key+'\')">'+esc(info.nomClient||enfant.key)+'</button>';
+        html+='<button onclick="chargerChat(\''+enfant.key+'\',\''+esc(info.nomClient||enfant.key)+'\')" style="display:block;width:100%;text-align:left;background:white;border:none;border-radius:12px;padding:12px;margin:4px 0;font-weight:800;color:#111827">👤 '+esc(info.nomClient||enfant.key)+'<br><span style="font-weight:400;font-size:13px;color:#64748b">'+esc(info.dernier||'')+'</span></button>';
       });
-      document.getElementById('chatListe').innerHTML=html||'Aucun client pour le moment.';
+      document.getElementById('chatListe').innerHTML=html||'<p style="text-align:center;color:#64748b">Aucun client ne t\'a encore écrit.</p>';
     });
   }else{
     let c=monClient(); if(!c){fermerChat();return;}
     let t=travailleurs.find(x=>x.tel===telTravailleur);
-    document.getElementById('chatTitre').innerText='💬 '+(t?t.nom:'');
-    chargerChat(c.numero);
+    chargerChat(c.numero,t?t.nom:'Discussion');
   }
 }
-function chargerChat(numeroClient){
+function chargerChat(numeroClient,titre){
   chatClient=numeroClient;
+  document.getElementById('chatTitre').innerText='💬 '+titre;
+  document.getElementById('chatSousTitre').innerText='Tra-Tech';
+  document.getElementById('chatListe').innerHTML='';
   if(chatRef)chatRef.off();
   chatRef=db.ref('chats/'+chatTravailleur+'/'+chatClient+'/messages');
   chatRef.on('value',s=>{
@@ -1061,32 +1072,56 @@ function chargerChat(numeroClient){
     s.forEach(enfant=>{
       let m=enfant.val();
       let moi=(m.de==='travailleur')===jeSuisTravailleur;
-      html+='<div style="text-align:'+(moi?'right':'left')+';margin:6px 0"><span style="display:inline-block;padding:8px 12px;border-radius:14px;background:'+(moi?'#25D366;color:#fff':'#fff')+'">'+esc(m.texte)+'</span></div>';
+      let contenu=m.image?'<img src="'+m.image+'" style="width:200px;max-width:100%;border-radius:10px;display:block">':esc(m.texte||'');
+      html+='<div style="align-self:'+(moi?'flex-end':'flex-start')+';background:'+(moi?'#dcf8c6':'white')+';color:#111827;padding:8px 12px;border-radius:12px;margin:4px 0;max-width:80%;box-shadow:0 1px 2px rgba(0,0,0,.15)">'+contenu+'</div>';
     });
     let zone=document.getElementById('chatMessages');
-    zone.innerHTML=html||'Dis bonjour 👋';
+    zone.innerHTML=html||'<p style="text-align:center;color:#64748b">Dis bonjour 👋</p>';
     zone.scrollTop=zone.scrollHeight;
   });
 }
-function envoyerChat(){
-  let texte=document.getElementById('chatTexte').value.trim(); if(!texte||!chatClient)return;
+function pousserChat(champ){
   let monTel=localStorage.getItem('tratech_mon_tel');
   let jeSuisTravailleur=(monTel===chatTravailleur);
   let c=JSON.parse(localStorage.getItem('tratech_client')||'null');
   let t=travailleurs.find(x=>x.tel===chatTravailleur);
   db.ref('chats/'+chatTravailleur+'/'+chatClient+'/info').set({
     nomClient:c?c.nom:chatClient, numeroClient:chatClient,
-    nomTravailleur:t?t.nom:'', dernier:texte, timestamp:Date.now()
+    nomTravailleur:t?t.nom:'', dernier:champ.texte||'📷 Photo', timestamp:Date.now()
   });
-  db.ref('chats/'+chatTravailleur+'/'+chatClient+'/messages').push({
-    de:jeSuisTravailleur?'travailleur':'client', texte:texte, timestamp:Date.now()
-  });
+  champ.de=jeSuisTravailleur?'travailleur':'client';
+  champ.timestamp=Date.now();
+  db.ref('chats/'+chatTravailleur+'/'+chatClient+'/messages').push(champ);
+}
+function envoyerChat(){
+  let texte=document.getElementById('chatTexte').value.trim(); if(!texte)return;
+  if(!chatClient){alert('Choisis d\'abord un client dans la liste.');return;}
+  pousserChat({texte:texte});
   document.getElementById('chatTexte').value='';
+}
+function basculerMenuPhotoChat(){
+  let m=document.getElementById('menuPhotoChat');
+  m.style.display=(m.style.display==='flex')?'none':'flex';
+}
+function envoyerPhotoChat(input){
+  document.getElementById('menuPhotoChat').style.display='none';
+  let file=input.files[0]; if(!file)return;
+  if(!chatClient){alert('Choisis d\'abord un client dans la liste.');input.value='';return;}
+  let img=new Image(),r=new FileReader();
+  r.onload=function(){img.onload=function(){
+    let c=document.createElement('canvas'),max=700;
+    let ratio=Math.min(1,max/Math.max(img.width,img.height));
+    c.width=img.width*ratio; c.height=img.height*ratio;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    pousserChat({image:c.toDataURL('image/jpeg',0.7)});
+  };img.src=r.result;};
+  r.readAsDataURL(file); input.value='';
 }
 function fermerChat(){
   if(chatRef)chatRef.off();
-  document.getElementById('modalChat').style.display='none';
+  document.getElementById('popupChat').style.display='none';
 }
+   
      </script>
 </body>
 
