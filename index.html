@@ -240,7 +240,7 @@ function afficher(){buildCats();verifierMonAbo();
   <div class="card-bottom">
    <div class="price">À partir de ${Number(t.prix||5000).toLocaleString('fr-FR')} FCFA</div>
    <a class="btn call" href="tel:+${t.tel}">📞 Appeler</a>
-   <a class="btn wa" href="https://wa.me/${t.tel}?text=${encodeURIComponent('Bonjour '+t.nom+', je viens de Tra-tech, j’ai besoin d’un '+t.metier)}">💬 WhatsApp</a>
+   <a class="btn wa" href="#" onclick="ouvrirChat('${t.tel}');return false">💬 Discuter</a>
   </div>
   <button class="btn want" onclick="ouvrirWant('${t.tel}')">📩 Je veux ce travailleur</button>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
@@ -416,7 +416,7 @@ async function ouvrirSuppression(tel){
 }
 async function confirmerSuppression(){
  if(!(await connexionPatron()))return;
- db.ref('travailleurs/'+currentDelTel).remove();fermer('modalDel');
+ db.ref('travailleurs/'+currentDelTel).remove();db.ref('chats/'+currentDelTel).remove();fermer('modalDel');
 }
 function ouvrirPremium(tel){if(bloquerSiExpire())return;currentPremTel=tel;document.getElementById('p-nom').value=travailleurs.find(x=>x.tel===tel).nom;document.getElementById('modalPrem').style.display='block';}
 function ouvrirWant(tel){if(bloquerSiExpire())return;currentWantTel=tel;document.getElementById('modalWant').style.display='block';}
@@ -1003,5 +1003,90 @@ if(n.nodeType===3){var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else i
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
  </script>
+ <div class="modal" id="modalChat"><div class="box">
+<h2 id="chatTitre">💬 Discussion</h2>
+<div id="chatListe"></div>
+<div id="chatMessages" style="height:300px;overflow-y:auto;background:#f1f5f9;border-radius:12px;padding:10px;margin:10px 0"></div>
+<div style="display:flex;gap:6px">
+<input id="chatTexte" placeholder="Écris ton message..." style="flex:1;padding:12px;border-radius:12px;border:1px solid #ccc">
+<button class="save" style="width:auto;padding:12px 16px" onclick="envoyerChat()">➤</button>
+</div>
+<button class="close" onclick="fermerChat()">Fermer</button>
+</div></div>
+<script>
+let chatTravailleur=null,chatClient=null,chatRef=null;
+function monClient(){
+  let c=JSON.parse(localStorage.getItem('tratech_client')||'null');
+  if(c)return c;
+  let nom=prompt('Ton nom :'); if(!nom)return null;
+  let numero=prompt('Ton numéro WhatsApp avec 237 :'); if(!numero)return null;
+  numero=numero.replace(/\D/g,'');
+  c={nom:nom,numero:numero};
+  localStorage.setItem('tratech_client',JSON.stringify(c));
+  db.ref('clients/'+numero).set({nom:nom,numero:numero,date:Date.now()});
+  return c;
+}
+function ouvrirChat(telTravailleur){
+  let monTel=localStorage.getItem('tratech_mon_tel');
+  chatTravailleur=telTravailleur;
+  document.getElementById('modalChat').style.display='block';
+  document.getElementById('chatListe').innerHTML='';
+  if(monTel===telTravailleur){
+    // C'est Dan qui ouvre : il voit la liste de ses clients
+    document.getElementById('chatTitre').innerText='💬 Mes clients';
+    document.getElementById('chatMessages').innerHTML='Choisis un client ci-dessus 👆';
+    db.ref('chats/'+telTravailleur).once('value',s=>{
+      let html='';
+      s.forEach(enfant=>{
+        let info=enfant.val().info||{};
+        html+='<button class="save" style="margin:4px 0;background:#0ea5e9" onclick="chargerChat(\''+enfant.key+'\')">'+esc(info.nomClient||enfant.key)+'</button>';
+      });
+      document.getElementById('chatListe').innerHTML=html||'Aucun client pour le moment.';
+    });
+  }else{
+    let c=monClient(); if(!c){fermerChat();return;}
+    let t=travailleurs.find(x=>x.tel===telTravailleur);
+    document.getElementById('chatTitre').innerText='💬 '+(t?t.nom:'');
+    chargerChat(c.numero);
+  }
+}
+function chargerChat(numeroClient){
+  chatClient=numeroClient;
+  if(chatRef)chatRef.off();
+  chatRef=db.ref('chats/'+chatTravailleur+'/'+chatClient+'/messages');
+  chatRef.on('value',s=>{
+    let monTel=localStorage.getItem('tratech_mon_tel');
+    let jeSuisTravailleur=(monTel===chatTravailleur);
+    let html='';
+    s.forEach(enfant=>{
+      let m=enfant.val();
+      let moi=(m.de==='travailleur')===jeSuisTravailleur;
+      html+='<div style="text-align:'+(moi?'right':'left')+';margin:6px 0"><span style="display:inline-block;padding:8px 12px;border-radius:14px;background:'+(moi?'#25D366;color:#fff':'#fff')+'">'+esc(m.texte)+'</span></div>';
+    });
+    let zone=document.getElementById('chatMessages');
+    zone.innerHTML=html||'Dis bonjour 👋';
+    zone.scrollTop=zone.scrollHeight;
+  });
+}
+function envoyerChat(){
+  let texte=document.getElementById('chatTexte').value.trim(); if(!texte||!chatClient)return;
+  let monTel=localStorage.getItem('tratech_mon_tel');
+  let jeSuisTravailleur=(monTel===chatTravailleur);
+  let c=JSON.parse(localStorage.getItem('tratech_client')||'null');
+  let t=travailleurs.find(x=>x.tel===chatTravailleur);
+  db.ref('chats/'+chatTravailleur+'/'+chatClient+'/info').set({
+    nomClient:c?c.nom:chatClient, numeroClient:chatClient,
+    nomTravailleur:t?t.nom:'', dernier:texte, timestamp:Date.now()
+  });
+  db.ref('chats/'+chatTravailleur+'/'+chatClient+'/messages').push({
+    de:jeSuisTravailleur?'travailleur':'client', texte:texte, timestamp:Date.now()
+  });
+  document.getElementById('chatTexte').value='';
+}
+function fermerChat(){
+  if(chatRef)chatRef.off();
+  document.getElementById('modalChat').style.display='none';
+}
+     </script>
 </body>
 
