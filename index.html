@@ -1122,7 +1122,7 @@ function envoyerPhotoChat(input){
     pousserChat({image:c.toDataURL('image/jpeg',0.7)});
   };img.src=r.result;};
   r.readAsDataURL(file); input.value='';
- 
+}
   let chatMsgs={},reponseChat=null,swipeChatX=0,swipeChatActif=false;
 function repondreChat(nom,message){
   reponseChat={nom,message};
@@ -1151,7 +1151,7 @@ function finSwipeChat(e,el){
     location.reload();
   }
  }
-}
+
 function fermerChat(){
   if(chatRef)chatRef.off();
   document.getElementById('menuPhotoChat').style.display='none';
