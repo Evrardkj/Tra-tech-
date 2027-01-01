@@ -1070,6 +1070,7 @@ function voterChat(cle,type){
     .transaction(function(v){return v===type?null:type;});
 }
 function debutMaintienChat(e,el){
+   maintienChatX=e.touches[0].clientX;maintienChatY=e.touches[0].clientY;
   clearInterval(timerReveilChat);let n=0;
   timerReveilChat=setInterval(function(){n++;el.style.transform='translateX('+(n%2)+'px)';},80);
   timerMaintienChat=setTimeout(function(){
@@ -1081,6 +1082,7 @@ function debutMaintienChat(e,el){
     el.style.transform='';
   },500);
 }
+ let maintienChatX=0,maintienChatY=0;
 function bougerMaintienChat(e,el){
   let t=e.touches[0];
   let dx=t.clientX-maintienChatX,dy=Math.abs(t.clientY-maintienChatY);
@@ -1089,9 +1091,11 @@ function bougerMaintienChat(e,el){
   if(dx>25)el.style.transform='translateX('+Math.min(dx,80)+'px)';
 }
 function finMaintienChat(e,el){
+  if(!el){el=e;e=null;}
   clearTimeout(timerMaintienChat);clearInterval(timerReveilChat);
+  if(!el||!el.style)return;
   el.style.transition='transform .2s';el.style.transform='';
-  let dx=e.changedTouches[0].clientX-maintienChatX;
+  let dx=(e&&e.changedTouches)?e.changedTouches[0].clientX-maintienChatX:0;
   if(dx>60){
     if(navigator.vibrate)navigator.vibrate(30);
     repondreChatTexte(decodeURIComponent(el.dataset.texte||''));
