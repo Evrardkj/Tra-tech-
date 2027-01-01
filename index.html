@@ -1006,7 +1006,7 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
  <div id="popupChat" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#ece5dd;z-index:100;flex-direction:column">
 <div style="background:#2563eb;color:white;display:flex;align-items:center;padding:10px;gap:10px">
 <span onclick="fermerChat()" style="font-size:24px;cursor:pointer">←</span>
-<div style="flex:1"><b id="chatTitre">💬 Discussion</b><br><span style="font-size:12px" id="chatSousTitre">Tra-Tech</span></div>
+<div style="flex:1"><b id="chatTitre">💬 Discussion</b><br><span style="font-size:12px;cursor:pointer" id="chatSousTitre" onclick="oublierIdentite()">Tra-Tech</span></div>
 </div>
 <div id="chatListe" style="padding:8px"></div>
 <div id="chatMessages" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;color:#111827"></div>
@@ -1043,7 +1043,8 @@ function ouvrirChat(telTravailleur){
   document.getElementById('chatMessages').innerHTML='';
   if(monTel===telTravailleur){
     document.getElementById('chatTitre').innerText='💬 Mes clients';
-    document.getElementById('chatSousTitre').innerText='Choisis un client';
+   let moi=travailleurs.find(x=>x.tel===telTravailleur);
+document.getElementById('chatSousTitre').innerText=(moi?moi.nom:'')+' • '+telTravailleur+' • pas toi ? Touche ici';
     db.ref('chats/'+telTravailleur).once('value',s=>{
       let html='';
       s.forEach(enfant=>{
@@ -1116,9 +1117,19 @@ function envoyerPhotoChat(input){
     pousserChat({image:c.toDataURL('image/jpeg',0.7)});
   };img.src=r.result;};
   r.readAsDataURL(file); input.value='';
+ function oublierIdentite(){
+  let monTel=localStorage.getItem('tratech_mon_tel');
+  if(!monTel)return;
+  if(confirm('Ce téléphone est reconnu comme le numéro '+monTel+'.\n\nCe n\'est pas toi ? On oublie cette identité, et tu pourras te réenregistrer avec ton vrai numéro.')){
+    localStorage.removeItem('tratech_mon_tel');
+    localStorage.removeItem('tratech_client');
+    location.reload();
+  }
+ }
 }
 function fermerChat(){
   if(chatRef)chatRef.off();
+  document.getElementById('menuPhotoChat').style.display='none';
   document.getElementById('popupChat').style.display='none';
 }
    
