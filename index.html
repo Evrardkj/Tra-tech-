@@ -1131,7 +1131,7 @@ function chargerChat(numeroClient,titre){
         let h=memoireLire('chat2_'+chatTravailleur+'_'+chatClient);
       let z=document.getElementById('chatMessages');
       if(h&&z&&!z.innerHTML)z.innerHTML=h;
-    });
+    
    }
   chatRef.on('value',s=>{
     let monTel=localStorage.getItem('tratech_mon_tel');
