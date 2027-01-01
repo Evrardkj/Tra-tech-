@@ -1081,9 +1081,28 @@ function debutMaintienChat(e,el){
     el.style.transform='';
   },500);
 }
-function finMaintienChat(el){
+function bougerMaintienChat(e,el){
+  let t=e.touches[0];
+  let dx=t.clientX-maintienChatX,dy=Math.abs(t.clientY-maintienChatY);
+  if(Math.abs(dx)>25||dy>25){clearTimeout(timerMaintienChat);clearInterval(timerReveilChat);}
+  if(dy>30&&dy>dx){el.style.transform='';return;}
+  if(dx>25)el.style.transform='translateX('+Math.min(dx,80)+'px)';
+}
+function finMaintienChat(e,el){
   clearTimeout(timerMaintienChat);clearInterval(timerReveilChat);
-  el.style.transform='';
+  el.style.transition='transform .2s';el.style.transform='';
+  let dx=e.changedTouches[0].clientX-maintienChatX;
+  if(dx>60){
+    if(navigator.vibrate)navigator.vibrate(30);
+    repondreChatTexte(decodeURIComponent(el.dataset.texte||''));
+  }
+}
+function repondreChatTexte(texte){
+  reponseChat={message:texte};
+  let z=document.getElementById('zoneReponseChat');
+  z.style.display='block';
+  z.innerHTML='↩️ Réponse à : '+esc(texte)+' <span onclick="annulerReponseChat()" style="float:right;cursor:pointer">✕</span>';
+  document.getElementById('chatTexte').focus();
 }
 function chargerChat(numeroClient,titre){
   chatClient=numeroClient;
@@ -1107,7 +1126,7 @@ function chargerChat(numeroClient,titre){
       let m=enfant.val(),cle=enfant.key;
            if(m.timestamp&&Date.now()-m.timestamp>7*24*3600*1000){enfant.ref.remove();return;}
       let moi=(m.de==='travailleur')===jeSuisTravailleur;
-      let contenu=m.image?'<img src="'+m.image+'" style="width:200px;max-width:100%;border-radius:10px;display:block">':esc(m.texte||'');
+            let contenu=m.image?'<div style="overflow:hidden;border-radius:10px;width:200px;max-width:100%"><img src="'+m.image+'" ontouchstart="debutZoom(event,this)" ontouchmove="bougerZoom(event,this)" ontouchend="finZoom(event,this)" style="width:200px;height:200px;max-width:100%;object-fit:contain;display:block;touch-action:pan-y"></div>':esc(m.texte||'');
       let reac=m.reactions||{},emojis=['👍','❤️','🙏','😢'];
       let total=Object.keys(reac).length,monVote=reac[monId]||'';
       let utilises=emojis.filter(e=>Object.values(reac).includes(e));
@@ -1115,7 +1134,7 @@ function chargerChat(numeroClient,titre){
       +'<div class="barreReacChat" style="display:none;position:absolute;left:0;top:-48px;background:#fff;border-radius:100px;padding:6px 10px;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:5">'
       +emojis.map(function(e){return '<span onclick="event.stopPropagation();voterChat(\''+cle+'\',\''+e+'\')" style="font-size:22px;cursor:pointer;padding:2px 4px;border-radius:100px;background:'+(monVote===e?'#dbeafe':'transparent')+'">'+e+'</span>';}).join('')
       +'</div>';
-      html+='<div ontouchstart="debutMaintienChat(event,this)" ontouchend="finMaintienChat(this)" ontouchmove="finMaintienChat(this)" style="position:relative;align-self:'+(moi?'flex-end':'flex-start')+';background:'+(moi?'#dcf8c6':'white')+';color:#111827;padding:8px 12px;border-radius:12px;margin:10px 0;max-width:80%;box-shadow:0 1px 2px rgba(0,0,0,.15);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">'+contenu+pilule+'</div>';
+      html+='<div ontouchstart="debutMaintienChat(event,this)" ontouchend="finMaintienChat(event,this)" data-texte="'+encodeURIComponent(m.texte||'📷 Photo')+'" ontouchmove="finMaintienChat(this)" style="position:relative;align-self:'+(moi?'flex-end':'flex-start')+';background:'+(moi?'#dcf8c6':'white')+';color:#111827;padding:8px 12px;border-radius:12px;margin:10px 0;max-width:80%;box-shadow:0 1px 2px rgba(0,0,0,.15);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">'+contenu+pilule+'</div>';
     });
     let zone=document.getElementById('chatMessages');
     zone.innerHTML=html||'<p style="text-align:center;color:#64748b">Dis bonjour 👋</p>';
@@ -1144,7 +1163,7 @@ function envoyerChat(){
   document.getElementById('chatTexte').value='';
 }
 function basculerMenuPhotoChat(){
-  let inp=document.querySelector('#popupChat input[type=file]');
+    let inp=document.querySelector('#popupChat input[type=file]:not([capture])');
   if(inp)inp.click();
 }
 async function envoyerPhotoChat(input){
