@@ -531,7 +531,7 @@ function bougerZoom(e,img){}
 function finZoom(e,img){
  let touch=e.changedTouches[0];
  let distance=Math.abs(touch.clientX-img.dataset.tapeX)+Math.abs(touch.clientY-img.dataset.tapeY);
- if(Date.now()-img.dataset.tapeTemps>400||distance>20)return;
+ if(distance<5||distance>60)return;
  e.preventDefault();
  let cadre=img.parentElement;
  if(img.dataset.zoom==='1'){
