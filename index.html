@@ -8,6 +8,9 @@
 <link rel="apple-touch-icon" href="IMG-20261226-WA0068.jpg">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 <style>
+ .bulle-chat{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.bulle-chat::before{content:'';position:absolute;top:-8px;bottom:-8px;left:-70px;right:-70px}
+.bulle-chat img{-webkit-touch-callout:none;pointer-events:none}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
  *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text}
@@ -1096,11 +1099,20 @@ function finMaintienChat(e,el){
   if(!el||!el.style)return;
   el.style.transition='transform .2s';el.style.transform='';
   let dx=(e&&e.changedTouches)?e.changedTouches[0].clientX-maintienChatX:0;
-  if(dx>60){
+  if(dx>35){
     if(navigator.vibrate)navigator.vibrate(30);
     repondreChatTexte(decodeURIComponent(el.dataset.texte||''));
   }
 }
+ function fermerReactionsChat(){
+  document.querySelectorAll('.barreReacChat').forEach(function(e){e.style.display='none';});
+}
+document.addEventListener('touchstart',function(e){
+  if(!e.target.closest('.barreReacChat'))fermerReactionsChat();
+},true);
+ document.addEventListener('contextmenu',function(e){
+  if(e.target.closest('.bulle-chat'))e.preventDefault();
+});
 function repondreChatTexte(texte){
   reponseChat={message:texte};
   let z=document.getElementById('zoneReponseChat');
@@ -1116,7 +1128,7 @@ function chargerChat(numeroClient,titre){
   if(chatRef)chatRef.off();
   chatRef=db.ref('chats/'+chatTravailleur+'/'+chatClient+'/messages');
    if(typeof memoireLire==='function'){
-    memoireLire('chat_'+chatTravailleur+'_'+chatClient).then(function(h){
+        let h=memoireLire('chat2_'+chatTravailleur+'_'+chatClient);
       let z=document.getElementById('chatMessages');
       if(h&&z&&!z.innerHTML)z.innerHTML=h;
     });
@@ -1138,11 +1150,11 @@ function chargerChat(numeroClient,titre){
       +'<div class="barreReacChat" style="display:none;position:absolute;left:0;top:-48px;background:#fff;border-radius:100px;padding:6px 10px;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:5">'
       +emojis.map(function(e){return '<span onclick="event.stopPropagation();voterChat(\''+cle+'\',\''+e+'\')" style="font-size:22px;cursor:pointer;padding:2px 4px;border-radius:100px;background:'+(monVote===e?'#dbeafe':'transparent')+'">'+e+'</span>';}).join('')
       +'</div>';
-      html+='<div ontouchstart="debutMaintienChat(event,this)" ontouchend="finMaintienChat(event,this)" data-texte="'+encodeURIComponent(m.texte||'📷 Photo')+'" ontouchmove="finMaintienChat(this)" style="position:relative;align-self:'+(moi?'flex-end':'flex-start')+';background:'+(moi?'#dcf8c6':'white')+';color:#111827;padding:8px 12px;border-radius:12px;margin:10px 0;max-width:80%;box-shadow:0 1px 2px rgba(0,0,0,.15);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">'+contenu+pilule+'</div>';
+      html+='<div  class="bulle-chat" ontouchstart="debutMaintienChat(event,this)" ontouchend="finMaintienChat(event,this)" data-texte="'+encodeURIComponent(m.texte||'📷 Photo')+'" ontouchmove="finMaintienChat(this)" style="position:relative;align-self:'+(moi?'flex-end':'flex-start')+';background:'+(moi?'#dcf8c6':'white')+';color:#111827;padding:8px 12px;border-radius:12px;margin:10px 0;max-width:80%;box-shadow:0 1px 2px rgba(0,0,0,.15);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">'+contenu+pilule+'</div>';
     });
     let zone=document.getElementById('chatMessages');
     zone.innerHTML=html||'<p style="text-align:center;color:#64748b">Dis bonjour 👋</p>';
-       if(typeof memoireEcrire==='function')memoireEcrire('chat_'+chatTravailleur+'_'+chatClient,html);
+       if(typeof memoireEcrire==='function')memoireEcrire('chat2_'+chatTravailleur+'_'+chatClient,html);
     zone.scrollTop=zone.scrollHeight;
   });
 }
