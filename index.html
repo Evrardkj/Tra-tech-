@@ -1003,5 +1003,70 @@ if(n.nodeType===3){var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else i
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
  </script>
+ <style>
+body{background:#f6f7fb!important}
+.top-fixe{position:static!important;background:#fff!important;box-shadow:none!important;padding-bottom:4px}
+.titre,.badge,.stats,.add-btn{display:none!important}
+#enligne-box{background:#f6f7fb!important}
+.search-wrap{margin-top:10px}
+.search-pill{border-radius:16px!important;background:#f1f3f8!important;border:none!important}
+.filtre-btn{border-radius:16px!important}
+.quartier-row select{border-radius:16px!important;border:none!important;background:#f1f3f8!important}
+.salut{margin:18px 20px 0}.salut h2{font-size:21px}.salut p{color:#64748b;font-size:13px;margin-top:3px}
+.rapides{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 20px 0}
+.rapides button{background:#fff;border:none;border-radius:18px;padding:14px 4px;font-size:11px;font-weight:700;color:#0f2040;box-shadow:0 2px 10px rgba(15,32,64,.05);cursor:pointer}
+.rapides b{display:block;font-size:22px;margin-bottom:6px}
+.section-titre{display:flex;justify-content:space-between;align-items:center;margin:22px 20px 0}
+.section-titre h3{font-size:16px}.section-titre span{color:#2563eb;font-size:12px;font-weight:700;cursor:pointer}
+.cats{padding-top:12px}.cats .rond{border-radius:18px!important;width:60px;height:60px}
+.grid{padding-top:12px}.card{border:none!important;border-radius:20px!important}
+.photo,.photo-emoji{width:78px!important;height:78px!important;border-radius:16px!important}
+.discu{margin:6px 20px 0;background:#fff;border-radius:20px;padding:16px;box-shadow:0 2px 10px rgba(15,32,64,.05);cursor:pointer}
+.discu p{color:#64748b;font-size:13px;margin-top:4px}
+.prem-bande{margin:16px 20px 0;background:linear-gradient(120deg,#1d4ed8,#2563eb);color:#fff;border-radius:20px;padding:18px;cursor:pointer}
+.prem-bande p{font-size:13px;opacity:.9;margin:4px 0 10px}
+.prem-bande span{background:#fff;color:#2563eb;font-weight:800;font-size:12px;padding:9px 14px;border-radius:100px;display:inline-block}
+.bottom{border-top:none!important;box-shadow:0 -4px 18px rgba(15,32,64,.07);align-items:center}
+.bottom .plus{background:#2563eb!important;color:#fff!important;width:54px;height:54px;border-radius:50%!important;font-size:26px!important;display:flex;align-items:center;justify-content:center;margin-top:-26px;box-shadow:0 8px 18px rgba(37,99,235,.4)}
+</style>
+<script>
+(function(){
+var top=document.querySelector('.top-fixe');
+var salut=document.createElement('div');salut.className='salut';
+salut.innerHTML='<h2>Bonjour 👋</h2><p>Trouve ton pro à Douala, en 1 minute</p>';
+top.after(salut);
+var search=document.querySelector('.search-wrap');salut.after(search);
+var quartier=document.querySelector('.quartier-row');search.after(quartier);
+var rapides=document.createElement('div');rapides.className='rapides';
+rapides.innerHTML=
+'<button onclick="ouvrirForum()"><b>💬</b>Forum</button>'+
+'<button onclick="ouvrirServiceClient()"><b>🎧</b>Service Client</button>'+
+'<button onclick="document.getElementById(\'modalPayer\').style.display=\'block\'"><b>👑</b>Premium</button>'+
+'<button onclick="document.getElementById(\'modalPayer\').style.display=\'block\'"><b>🧾</b>Transactions</button>';
+quartier.after(rapides);
+function titre(txt,action){
+ var d=document.createElement('div');d.className='section-titre';
+ d.innerHTML='<h3>'+txt+'</h3>'+(action?'<span onclick="'+action+'">Voir tout ›</span>':'');
+ return d;
+}
+var cats=document.getElementById('cats');
+rapides.after(titre('Nos Services',"cat='Tous';afficher()"));
+document.querySelectorAll('.section-titre')[0].after(cats);
+var list=document.getElementById('list');
+cats.after(titre('Professionnels à la une',"cat='Tous';onlyFav=false;afficher()"));
+document.querySelectorAll('.section-titre')[1].after(list);
+var discu=document.createElement('div');
+discu.innerHTML='<div class="section-titre"><h3>Dernières discussions</h3><span onclick="ouvrirForum()">Voir tout ›</span></div>'+
+'<div class="discu" onclick="ouvrirForum()"><b>💬 Le forum Tra-tech</b><p>Questions, conseils et entraide entre travailleurs et clients à Douala.</p></div>'+
+'<div class="prem-bande" onclick="document.getElementById(\'modalPayer\').style.display=\'block\'"><h3>👑 Passez Premium</h3><p>Apparaissez en haut de la liste et recevez plus de clients.</p><span>Découvrir ›</span></div>';
+list.after(discu);
+document.querySelector('.bottom').innerHTML=
+'<span class="actif" onclick="onlyFav=false;afficher();window.scrollTo(0,0)"><b>🏠</b>Accueil</span>'+
+'<span onclick="ouvrirRecherche()"><b>🧭</b>Explorer</span>'+
+'<span class="plus" onclick="if(!bloquerSiExpire())document.getElementById(\'modalAdd\').style.display=\'block\'">+</span>'+
+'<span id="btnFav" onclick="onlyFav=!onlyFav;afficher()"><b>❤️</b>Favoris</span>'+
+'<span onclick="basculerThemeApp()"><b>⚙️</b>Paramètres</span>';
+})();
+ </script>
 </body>
 
