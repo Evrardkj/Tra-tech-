@@ -1255,6 +1255,57 @@ discuter();
 new MutationObserver(discuter).observe(list,{childList:true});
 })();
 </script>
+ <script>
+(function(){
+/* 1. Quartier à la place de Travailleur */
+var row=document.querySelector('.travailleur-row');
+var selectQuartier=document.querySelector('.quartier-row select');
+if(row&&selectQuartier){
+ row.innerHTML='';
+ selectQuartier.style.cssText='background:#0a2456;color:#fff;border:1px solid rgba(212,175,55,.6);border-radius:10px;padding:8px 12px;font-weight:700;width:auto';
+ row.appendChild(selectQuartier);
+}
+/* 2. Pub = uniquement les travailleurs enregistrés, 3 secondes chacun */
+var zone=document.querySelector('.pub-zone');
+if(!zone)return;
+var nouvelle=zone.cloneNode(true);
+zone.replaceWith(nouvelle);
+var img=nouvelle.querySelector('img');
+var leg=nouvelle.querySelector('.pub-legende');
+var i=0;
+function travailleurs(){
+ var liste=[],vues={};
+ document.querySelectorAll('#list .card').forEach(function(c){
+  var im=c.querySelector('img');
+  var nom=c.querySelector('h3');
+  var metier=c.querySelector('.job');
+  var cle=nom?nom.textContent:Math.random();
+  if(!vues[cle]){
+   vues[cle]=1;
+   liste.push({
+    img:im?im.src:'',
+    t:nom?nom.textContent:'Travailleur TRA-TECH',
+    s:metier?metier.textContent:'TRA-TECH'
+   });
+  }
+ });
+ return liste;
+}
+function montrer(){
+ var liste=travailleurs();
+ if(!liste.length)return;
+ var p=liste[i%liste.length];i++;
+ img.style.opacity=0;
+ setTimeout(function(){
+  if(p.img)img.src=p.img;
+  leg.innerHTML='<small>'+p.s+'</small>'+p.t;
+  img.style.opacity=1;
+ },250);
+}
+montrer();
+setInterval(montrer,3000);
+})();
+ </script>
  </body>
 </html>
 
