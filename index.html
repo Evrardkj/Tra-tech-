@@ -1269,6 +1269,100 @@ document.getElementById('nav-support').onclick=function(){
 };
 })();
  </script>
+ <style>
+/* Courbe dorée DEVANT, transparente, ne bloque aucun bouton */
+#courbe-doree{position:fixed;inset:0;width:100%;height:100%;
+pointer-events:none;z-index:60}
+#courbe-doree path{fill:none;stroke:#d4af37;stroke-width:3;opacity:.85;
+filter:drop-shadow(0 0 6px rgba(212,175,55,.8))}
+/* Pub travailleurs dans la forme de la courbe */
+.pub-zone{height:250px!important;border-radius:18px 150px 150px 18px!important;
+overflow:hidden;position:relative}
+.pub-zone img{width:100%;height:100%;object-fit:cover;opacity:.62}
+.pub-legende{position:absolute;left:14px;bottom:12px;z-index:2;
+text-shadow:0 2px 8px #000}
+/* On efface les deux téléphones */
+.pub-phones{display:none!important}
+.bottom{z-index:70}
+</style>
+<script>
+(function(){
+/* 1. La courbe dorée devant tout */
+var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+svg.id='courbe-doree';
+svg.setAttribute('viewBox','0 0 100 100');
+svg.setAttribute('preserveAspectRatio','none');
+svg.innerHTML='<path d="M0,18 C55,22 92,38 94,62 C95,82 70,94 38,100" vector-effect="non-scaling-stroke"/>';
+document.body.appendChild(svg);
+
+/* 2. Fusion Électricien / Electricity / Électricité */
+function normaliser(m){
+ m=(m||'').toLowerCase();
+ if(m.indexOf('electr')>-1)return 'Électricien';
+ if(m.indexOf('plomb')>-1||m.indexOf('plumb')>-1)return 'Plombier';
+ return m;
+}
+if(typeof travailleurs!=='undefined'){
+ travailleurs.forEach(function(t){t.metier=normaliser(t.metier)==='Électricien'?'Électricien':t.metier});
+}
+var vus={};
+document.querySelectorAll('.services6 button').forEach(function(b){
+ var nom=normaliser(b.textContent);
+ if(nom==='Électricien'||nom==='Plombier'){
+  if(vus[nom]){b.remove();return}
+  vus[nom]=1;
+  b.innerHTML=b.innerHTML.replace(/Electricity|Électricité|Plumbing|Plomberie/gi,nom);
+ }
+});
+
+/* 3. Pub : uniquement les travailleurs, photos préchargées = rapide */
+var zone=document.querySelector('.pub-zone');
+if(zone){
+ var nouvelle=zone.cloneNode(true);
+ zone.replaceWith(nouvelle);
+ var img=nouvelle.querySelector('img');
+ var leg=nouvelle.querySelector('.pub-legende');
+ var i=0;
+ function liste(){
+  return (typeof travailleurs!=='undefined'?travailleurs:[])
+   .filter(function(t){return t.photo});
+ }
+ liste().forEach(function(t){var p=new Image();p.src=t.photo});
+ function montrer(){
+  var l=liste();if(!l.length)return;
+  var t=l[i%l.length];i++;
+  img.src=t.photo;
+  leg.innerHTML='<small>'+t.metier+' • '+t.quartier+'</small>'+t.nom;
+ }
+ montrer();setInterval(montrer,3000);
+}
+
+/* 4. Convertisseur : toute photo ajoutée devient JPEG léger */
+document.addEventListener('change',function(e){
+ var input=e.target;
+ if(input.type!=='file'||!input.files[0])return;
+ if(input.dataset.compresse)return;
+ var f=input.files[0];
+ if(!f.type.startsWith('image/'))return;
+ var im=new Image();
+ im.onload=function(){
+  var max=700, r=Math.min(1,max/Math.max(im.width,im.height));
+  var c=document.createElement('canvas');
+  c.width=im.width*r;c.height=im.height*r;
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  c.toBlob(function(blob){
+   var dt=new DataTransfer();
+   dt.items.add(new File([blob],'photo.jpg',{type:'image/jpeg'}));
+   input.files=dt.files;
+   input.dataset.compresse='1';
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   delete input.dataset.compresse;
+  },'image/jpeg',.72);
+ };
+ im.src=URL.createObjectURL(f);
+},true);
+})();
+</script>
  </body>
 </html>
 
