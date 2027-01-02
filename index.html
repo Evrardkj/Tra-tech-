@@ -1428,6 +1428,135 @@ new MutationObserver(boutons)
  .observe(document.getElementById('list'),{childList:true});
 })();
 </script>
+ <style>
+html,body{height:100dvh;overflow:hidden}
+/* Services gauche-droite */
+.services6{display:flex!important;overflow-x:auto;scrollbar-width:none}
+.services6::-webkit-scrollbar{display:none}
+.services6 button{flex:0 0 auto}
+/* Milieu : travailleurs gauche, pubs droite fixes */
+.zone-milieu{display:flex;gap:10px;padding:0 10px;
+height:calc(100dvh - 445px);min-height:220px}
+#list{flex:1.9;overflow-y:auto;-webkit-overflow-scrolling:touch;
+display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+#list::-webkit-scrollbar{display:none}
+.colonne-pub{flex:1;display:flex;flex-direction:column;gap:10px}
+.pub-trav,.pub-louer{flex:1;border:1px solid #d4af37;border-radius:16px;
+overflow:hidden;position:relative;background:#0a1628;color:#fff;text-align:center}
+.pub-trav img,.pub-louer img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.pub-trav .etiquette{position:absolute;top:0;left:0;z-index:2;
+background:#d4af37;color:#111;font-weight:bold;padding:3px 10px;
+border-radius:0 0 12px 0;font-size:13px}
+.pub-trav .nom-pub{position:absolute;left:0;right:0;bottom:0;z-index:2;
+background:linear-gradient(transparent,#000);padding:18px 6px 6px;font-size:13px}
+.pub-louer{display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:6px;padding:10px}
+.pub-louer b{color:#d4af37}
+.pub-louer button{background:none;border:1px solid #d4af37;color:#d4af37;
+border-radius:20px;padding:5px 14px}
+.pub-zone{display:none!important}
+/* Cartes travailleurs */
+.card{display:flex;flex-wrap:wrap;align-items:center;gap:10px;text-align:left}
+.photo,.photo-emoji{width:78px;height:78px!important;flex:0 0 78px;
+border-radius:14px!important;object-fit:cover}
+.info{flex:1;min-width:110px}
+.boutons-trav{display:flex;gap:6px;width:100%}
+.boutons-trav .btn{flex:1;text-align:center;text-decoration:none;font-size:13px}
+.btn-appeler{background:#d4af37;color:#111}
+/* En ligne + langue */
+.badge-ligne{border:1px solid #d4af37;border-radius:20px;padding:4px 10px;
+font-size:13px;color:#fff;white-space:nowrap}
+.badge-ligne i{display:inline-block;width:8px;height:8px;border-radius:50%;
+background:#2ecc71;margin-right:5px}
+.langue button{background:none;border:1px solid #d4af37;color:#fff;
+padding:3px 8px;border-radius:8px}
+</style>
+<script>
+/* ===== TES PUBS À LOUER : ajoute les photos ici, toi seul ===== */
+var PUBS_A_LOUER=[
+ /* "lien-photo-pub1.jpg", "lien-photo-pub2.jpg" */
+];
+(function(){
+var list=document.getElementById('list');
+/* 1. Zone milieu : liste à gauche, pubs à droite */
+var zone=document.createElement('div');zone.className='zone-milieu';
+list.parentNode.insertBefore(zone,list);
+zone.appendChild(list);
+var col=document.createElement('div');col.className='colonne-pub';
+col.innerHTML=
+ '<div class="pub-trav"><span class="etiquette">Pub</span>'+
+ '<img id="pub-trav-img"><div class="nom-pub" id="pub-trav-nom"></div></div>'+
+ '<div class="pub-louer" id="pub-louer"><div style="font-size:30px">📣</div>'+
+ '<div>Espace pub<br><b>à louer</b></div><small>Votre publicité ici</small>'+
+ '<button>Réservez →</button></div>';
+zone.appendChild(col);
+/* Forum juste sous la zone, fixe */
+document.querySelectorAll('div,section,a').forEach(function(e){
+ if(/TRA-Tech Forum/.test(e.textContent)&&e.children.length<6)
+  zone.parentNode.insertBefore(e,zone.nextSibling);
+});
+/* 2. Pub Travailleur : 3 secondes par travailleur enregistré */
+var i=0;
+function pubTrav(){
+ var l=(typeof travailleurs!=='undefined'?travailleurs:[])
+  .filter(function(t){return t.photo});
+ if(!l.length)return;
+ var t=l[i%l.length];i++;
+ document.getElementById('pub-trav-img').src=t.photo;
+ document.getElementById('pub-trav-nom').textContent=t.nom+' • '+t.metier;
+}
+pubTrav();setInterval(pubTrav,3000);
+/* 3. Espace à louer : défile si tu as mis des pubs */
+var j=0;
+if(PUBS_A_LOUER.length)setInterval(function(){
+ document.getElementById('pub-louer').innerHTML=
+  '<img src="'+PUBS_A_LOUER[j%PUBS_A_LOUER.length]+'">';j++;
+},3000);
+/* 4. En ligne + FR/EN en haut */
+var haut=document.querySelector('.ligne-logo,header')||document.body.firstElementChild;
+var nb=(typeof travailleurs!=='undefined'?travailleurs:[])
+ .filter(function(t){return t.enLigne||t.online}).length;
+var badge=document.createElement('span');
+badge.className='badge-ligne';
+badge.innerHTML='<i></i>'+nb+' en ligne';
+var langue=document.createElement('span');
+langue.className='langue';
+langue.innerHTML='<button onclick="setLang&&setLang(\'fr\')">FR</button> '+
+ '<button onclick="setLang&&setLang(\'en\')">EN</button>';
+haut.appendChild(badge);haut.appendChild(langue);
+/* 5. Tous les travailleurs en premier, Tous les quartiers */
+var s6=document.querySelector('.services6');
+if(s6&&!document.getElementById('svc-tous')){
+ var b=document.createElement('button');b.id='svc-tous';
+ b.innerHTML='<span>👥</span>Tous les travailleurs';
+ b.onclick=function(){cat='Tous';onlyFav=false;afficher()};
+ s6.insertBefore(b,s6.firstChild);
+}
+document.querySelectorAll('option').forEach(function(o){
+ if(/all neighbourhoods/i.test(o.textContent))o.textContent='Tous les quartiers';
+});
+/* 6. WhatsApp / Appeler / Je veux sur chaque travailleur */
+function boutons(){
+ document.querySelectorAll('#list .card').forEach(function(card){
+  if(card.querySelector('.boutons-trav'))return;
+  var nom=((card.querySelector('h3')||{}).textContent||'').trim();
+  var t=(typeof travailleurs!=='undefined'?travailleurs:[])
+   .filter(function(x){return x.nom===nom})[0]||{};
+  var tel=(t.tel||t.telephone||t.whatsapp||'').replace(/[^0-9]/g,'');
+  var z=document.createElement('div');z.className='boutons-trav';
+  var wa=card.querySelector('.call'),want=card.querySelector('.want');
+  if(wa){wa.textContent='💬 WhatsApp';z.appendChild(wa)}
+  var app=document.createElement('a');
+  app.className='btn btn-appeler';app.textContent='📞 Appeler';
+  app.href=tel?'tel:+'+tel:'#';z.appendChild(app);
+  if(want){want.textContent='Je veux ›';z.appendChild(want)}
+  card.appendChild(z);
+ });
+}
+boutons();
+new MutationObserver(boutons).observe(list,{childList:true});
+})();
+</script>
  </body>
 </html>
 
