@@ -1363,6 +1363,71 @@ document.addEventListener('change',function(e){
 },true);
 })();
 </script>
+ <style>
+/* Écran fixe : seule la liste des travailleurs scrolle */
+html,body{height:100dvh;overflow:hidden}
+#list{overflow-y:auto;-webkit-overflow-scrolling:touch;
+height:calc(100dvh - 520px);min-height:180px;
+display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px;
+scrollbar-width:none}
+#list::-webkit-scrollbar{display:none}
+/* Barres travailleurs larges, photo en rond */
+.card{display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+border-radius:18px;text-align:left}
+.photo,.photo-emoji{width:72px;height:72px!important;border-radius:50%!important;
+flex:0 0 72px;object-fit:cover}
+.info{flex:1;min-width:140px}
+.info h3{font-size:19px}
+.boutons-trav{display:flex;gap:8px;width:100%}
+.boutons-trav .btn{flex:1;text-align:center;text-decoration:none}
+.btn-appeler{background:#d4af37;color:#111}
+/* Forum réduit, pub un peu plus grande et fixe */
+.forum-bar,.barre-forum{padding:6px 12px!important}
+.pub-zone{height:155px!important;flex:none}
+</style>
+<script>
+(function(){
+/* 1. Tous les quartiers en français */
+document.querySelectorAll('option,select,button,span,div').forEach(function(e){
+ if(e.children.length===0 && /all neighbourhoods/i.test(e.textContent))
+  e.textContent=e.textContent.replace(/all neighbourhoods/i,'Tous les quartiers');
+});
+/* 2. Tous les travailleurs en premier service */
+var s6=document.querySelector('.services6');
+if(s6 && !document.getElementById('svc-tous')){
+ var b=document.createElement('button');
+ b.id='svc-tous';
+ b.innerHTML='<span>👥</span>Tous les travailleurs';
+ b.onclick=function(){cat='Tous';onlyFav=false;afficher()};
+ s6.insertBefore(b,s6.firstChild);
+}
+/* 3. Boutons WhatsApp / Appeler / Je veux ce travailleur dans chaque barre */
+function boutons(){
+ document.querySelectorAll('#list .card').forEach(function(card){
+  if(card.querySelector('.boutons-trav'))return;
+  var nom=(card.querySelector('h3')||{}).textContent||'';
+  var t=(typeof travailleurs!=='undefined'?travailleurs:[])
+   .filter(function(x){return x.nom===nom.trim()})[0]||{};
+  var tel=(t.tel||t.telephone||t.whatsapp||'').replace(/[^0-9]/g,'');
+  var zone=document.createElement('div');
+  zone.className='boutons-trav';
+  var wa=card.querySelector('.call');
+  var want=card.querySelector('.want');
+  if(wa){wa.textContent='💬 WhatsApp';zone.appendChild(wa)}
+  var app=document.createElement('a');
+  app.className='btn btn-appeler';
+  app.textContent='📞 Appeler';
+  app.href=tel?'tel:+'+tel:'#';
+  zone.appendChild(app);
+  if(want)zone.appendChild(want);
+  card.appendChild(zone);
+ });
+}
+boutons();
+new MutationObserver(boutons)
+ .observe(document.getElementById('list'),{childList:true});
+})();
+</script>
  </body>
 </html>
 
