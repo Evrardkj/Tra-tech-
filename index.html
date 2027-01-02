@@ -1146,6 +1146,129 @@ function montrer(){
 montrer();setInterval(montrer,3000);
 })();
 </script>
+ <style>
+#btn-langue{background:rgba(255,255,255,.08);border:1px solid rgba(212,175,55,.6);color:#f6e27a;
+border-radius:100px;padding:8px 12px;font-weight:800;font-size:12px;cursor:pointer}
+.profil-pic img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+</style>
+<script>
+(function(){
+/* 1. Photo de profil depuis la galerie */
+var pic=document.querySelector('.profil-pic');
+var input=document.createElement('input');
+input.type='file';input.accept='image/*';input.style.display='none';
+document.body.appendChild(input);
+function montrerProfil(src){
+ if(src)pic.innerHTML='<img src="'+src+'">';
+}
+montrerProfil(localStorage.getItem('tratech-profil'));
+pic.onclick=function(){input.click()};
+input.onchange=function(){
+ var f=input.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){
+  var im=new Image();
+  im.onload=function(){
+   var c=document.createElement('canvas');
+   c.width=c.height=200;
+   c.getContext('2d').drawImage(im,0,0,200,200);
+   var src=c.toDataURL('image/jpeg',.8);
+   localStorage.setItem('tratech-profil',src);
+   montrerProfil(src);
+  };
+  im.src=r.result;
+ };
+ r.readAsDataURL(f);
+};
+/* 2. Langue FR / EN */
+var dico=[
+['Nos services','Our services'],
+['Électricité','Electricity'],['Plomberie','Plumbing'],
+['Réparation','Repair'],['Nettoyage','Cleaning'],['Peinture','Painting'],
+['Professionnels à la une','Featured professionals'],
+['Voir tout','See all'],['Rechercher','Search'],
+['Tous les quartiers','All neighbourhoods'],
+['Accueil','Home'],['Explorer','Explore'],['Payer','Pay'],
+['Service client','Support client'],
+['Appeler','Call'],['Je veux ce travailleur','I want this worker'],
+['Pub','Ad'],['Téléphones','Phones'],
+['Nos travailleurs arrivent','Our workers are coming']
+];
+var langue=localStorage.getItem('tratech-langue')||'fr';
+var btn=document.createElement('button');
+btn.id='btn-langue';
+var ligne=document.querySelector('.ligne-logo');
+ligne.insertBefore(btn,pic);
+function traduire(){
+ btn.textContent='🌐 '+(langue==='fr'?'FR':'EN');
+ var sens=langue==='fr'?1:0, cible=langue==='fr'?0:1;
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ var noeuds=[];
+ while(walker.nextNode())noeuds.push(walker.currentNode);
+ noeuds.forEach(function(n){
+  var t=n.textContent.trim();
+  dico.forEach(function(p){
+   if(t===p[sens])n.textContent=n.textContent.replace(p[sens],p[cible]);
+   else if(t.indexOf(p[sens])>-1 && p[sens].length>4)
+    n.textContent=n.textContent.split(p[sens]).join(p[cible]);
+  });
+ });
+ document.querySelectorAll('option').forEach(function(o){
+  dico.forEach(function(p){
+   if(o.textContent.trim()===p[sens])o.textContent=p[cible];
+  });
+ });
+ var s=document.getElementById('search');
+ if(s)s.placeholder=langue==='fr'?'Rechercher':'Search';
+}
+btn.onclick=function(){
+ langue=langue==='fr'?'en':'fr';
+ localStorage.setItem('tratech-langue',langue);
+ traduire();
+};
+traduire();
+new MutationObserver(function(){traduire()})
+ .observe(document.getElementById('list'),{childList:true});
+})();
+</script>
+ <script>
+(function(){
+function ouvrirFenetre(mots){
+ var modals=document.querySelectorAll('.modal');
+ for(var i=0;i<modals.length;i++){
+  var t=(modals[i].id+' '+modals[i].textContent).toLowerCase();
+  for(var j=0;j<mots.length;j++){
+   if(t.indexOf(mots[j])>-1){modals[i].style.display='block';return}
+  }
+ }
+ alert('Fenêtre introuvable : '+mots[0]);
+}
+var bottom=document.querySelector('.bottom');
+bottom.innerHTML='<span id="btnFav" style="display:none"></span>'+
+'<span class="actif" id="nav-home"><b>⌂</b>Accueil</span>'+
+'<span id="nav-explorer"><b>◎</b>Explorer</span>'+
+'<span class="plus" id="nav-plus">+</span>'+
+'<span id="nav-pay"><b>★</b>Payer</span>'+
+'<span id="nav-support"><b>🎧</b>Service client</span>';
+document.getElementById('nav-home').onclick=function(){
+ cat='Tous';onlyFav=false;afficher();
+ window.scrollTo({top:0,behavior:'smooth'});
+};
+document.getElementById('nav-explorer').onclick=function(){
+ document.querySelector('.services6').scrollIntoView({behavior:'smooth'});
+ document.getElementById('search').focus();
+};
+document.getElementById('nav-plus').onclick=function(){
+ ouvrirFenetre(['add a worker','ajouter un travailleur','whatsapp number']);
+};
+document.getElementById('nav-pay').onclick=function(){
+ ouvrirFenetre(['premium','payer','pay','fcfa par mois','1000']);
+};
+document.getElementById('nav-support').onclick=function(){
+ ouvrirFenetre(['service client','support','lia','aide']);
+};
+})();
+ </script>
  </body>
 </html>
 
