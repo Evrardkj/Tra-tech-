@@ -1085,7 +1085,7 @@ function pubTrav(){
  document.getElementById('pub-trav-img').src=t.photo;
  document.getElementById('pub-trav-nom').textContent=t.nom+' • '+t.metier;
 }
-pubTrav();setInterval(pubTrav,3000);
+
 var j=0;
 if(PUBS_A_LOUER.length)setInterval(function(){
  document.getElementById('pub-louer').innerHTML=
@@ -1143,7 +1143,59 @@ document.addEventListener('change',function(e){
 if(typeof afficher==='function')afficher();
 })();
 </script> 
-
+<style>
+/* Cacher Boss et + Add Worker qui dépassent */
+[onclick*="ouvrirPatron"],#btnInstaller{display:none!important}
+/* Carte travailleur propre */
+.card-main{display:flex!important;gap:10px!important;width:100%!important;align-items:center}
+.card-bottom{width:100%!important}
+.info h3{white-space:normal!important;overflow:visible!important;line-height:1.25}
+.job{color:#f6e27a;font-size:13px}
+.stars{color:#f6e27a;font-size:13px}
+.card-bottom .price{margin:6px 0}
+.premium-btn,.del{font-size:12px!important;padding:6px 8px!important}
+/* Les 50 métiers dans Nos services */
+#cats{display:flex!important;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+#cats::-webkit-scrollbar{display:none}
+#cats button{flex:0 0 auto;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(212,175,55,.4);border-radius:14px;padding:9px 12px;font-size:13px}
+#pub-trav-img{transition:opacity .5s}
+</style>
+<script>
+(function(){
+/* 1. Tous les métiers : on met ta vraie liste des 50 dans Nos services */
+var s6=document.querySelector('.services6');
+var cats=document.getElementById('cats');
+if(s6&&cats){
+ s6.innerHTML='<button onclick="cat=\'Tous\';onlyFav=false;afficher()"><b>👥</b>Tous les travailleurs</button>';
+ s6.appendChild(cats);
+}
+/* 2. Pub fluide : on précharge la photo suivante, on change seulement quand elle est prête, en fondu */
+var img=document.getElementById('pub-trav-img');
+var nom=document.getElementById('pub-trav-nom');
+var i=0;
+function suivante(){
+ var l=(typeof travailleurs!=='undefined'?travailleurs:[]).filter(function(t){return t.photo});
+ if(!l.length||!img)return;
+ var t=l[i%l.length];i++;
+ var pre=new Image();
+ pre.onload=function(){
+  /* photo réduite à 400px pour ne pas faire ramer */
+  var c=document.createElement('canvas');
+  var r=Math.min(1,400/Math.max(pre.width,pre.height));
+  c.width=pre.width*r;c.height=pre.height*r;
+  c.getContext('2d').drawImage(pre,0,0,c.width,c.height);
+  img.style.opacity=0;
+  setTimeout(function(){
+   img.src=c.toDataURL('image/jpeg',.75);
+   nom.textContent=t.nom+' • '+t.metier;
+   img.style.opacity=1;
+  },300);
+ };
+ pre.src=t.photo;
+}
+suivante();setInterval(suivante,4000);
+})();
+</script>
 
  </body>
 </html>
