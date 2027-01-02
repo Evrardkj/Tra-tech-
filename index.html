@@ -1093,7 +1093,8 @@ if(PUBS_A_LOUER.length)setInterval(function(){
 },3000);
 /* Bas */
 var bottom=document.querySelector('.bottom');
-bottom.innerHTML='<span class="actif" onclick="cat=\'Tous\';onlyFav=false;afficher()"><b>⌂</b>Accueil</span>'+
+bottom.innerHTML='<span id="btnFav" style="display:none"></span>'+
+'<span class="actif" onclick="cat=\'Tous\';onlyFav=false;afficher()"><b>⌂</b>Accueil</span>'+
 '<span onclick="document.getElementById(\'search\').focus()"><b>◎</b>Explorer</span>'+
 '<span class="plus" onclick="if(!bloquerSiExpire())document.getElementById(\'modalAdd\').style.display=\'block\'">+</span>'+
 '<span onclick="document.getElementById(\'modalPayer\').style.display=\'block\'"><b>★</b>Payer</span>'+
