@@ -1068,5 +1068,66 @@ document.querySelector('.bottom').innerHTML=
 '<span onclick="basculerThemeApp()"><b>⚙️</b>Paramètres</span>';
 })();
  </script>
+ <style>
+.top-fixe{padding:12px 16px 2px!important}
+.logo{font-size:20px!important;font-style:italic}
+.logo .eclair{background:none!important;color:#38bdf8!important;font-size:30px;padding:0!important}
+.slogan{font-size:10px;color:#c7d7f5;font-style:italic;margin-left:44px;margin-top:-4px}
+.burger{font-size:24px;color:#fff;margin-right:8px}
+.cloche{background:#0a1f4d;border:1px solid #1e4fa3;border-radius:50%;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:18px!important}
+#pointNotif{display:block!important;background:#ef4444!important;border:none!important;top:-3px;right:-3px}
+.hero{background:radial-gradient(circle at 85% 20%,#1d6ff2 0,#0b2a6b 45%,#061a44 100%)!important;padding:18px!important;position:relative;overflow:hidden}
+.hero:after{content:"🏙️";position:absolute;right:8px;bottom:52px;font-size:74px;opacity:.5}
+.hero h2,.hero p,.hero .search-wrap{position:relative;z-index:2;max-width:78%}
+.hero .search-wrap{max-width:100%}
+.filtre-btn{border-radius:50%!important;width:42px!important}
+.rapides button{position:relative;font-size:12px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 16px rgba(0,0,0,.35)!important;border:1px solid rgba(255,255,255,.25)!important}
+.rapides b{font-size:27px!important}
+.badge3{position:absolute;top:-6px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.services6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 16px 0}
+.services6 button{background:#081c42;border:1px solid #1e4fa3;color:#fff;border-radius:16px;padding:12px 2px;font-size:10px;font-weight:700;cursor:pointer}
+.services6 b{display:block;font-size:22px;margin-bottom:5px}
+#cats{display:none}
+.card{border-radius:18px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 16px rgba(0,0,0,.35)!important}
+.photo,.photo-emoji{height:118px!important}
+.stars{color:#fbbf24!important}
+.call{background:linear-gradient(145deg,#1d6ff2,#0b3fa0)!important;border-radius:100px!important}
+.wa{border-radius:100px!important}
+.want{border-radius:100px!important;padding:8px!important;font-size:11px!important}
+.bottom span b{font-size:21px!important}
+.bottom .plus{width:58px!important;height:58px!important;background:radial-gradient(circle at 35% 30%,#38bdf8,#1256c9 70%)!important;border:2px solid #38bdf8}
+</style>
+<script>
+(function(){
+var row=document.querySelector('.logo-row');
+var burger=document.createElement('span');burger.className='burger';burger.textContent='☰';
+burger.onclick=function(){window.scrollTo(0,0)};
+row.insertBefore(burger,row.firstChild);
+var slogan=document.createElement('div');slogan.className='slogan';
+slogan.textContent="Plus qu'une plateforme... Une communauté !";
+row.after(slogan);
+var rapides=document.querySelectorAll('.rapides button');
+rapides[0].innerHTML='<span class="badge3">3</span><b>👥</b>Forum';
+rapides[1].innerHTML='<b>🎧</b>Service Client';
+rapides[2].innerHTML='<b>👑</b>Premium';
+rapides[3].innerHTML='<b>👛</b>Mes Transactions';
+var s6=document.createElement('div');s6.className='services6';
+s6.innerHTML=
+'<button onclick="cat=\'Électricien\';afficher()"><b>⚡</b>Électricité</button>'+
+'<button onclick="cat=\'Plombier\';afficher()"><b>🚰</b>Plomberie</button>'+
+'<button onclick="cat=\'Réparateur téléphone\';afficher()"><b>🔧</b>Réparation</button>'+
+'<button onclick="cat=\'Femme de ménage\';afficher()"><b>🧹</b>Nettoyage</button>'+
+'<button onclick="cat=\'Peintre\';afficher()"><b>🎨</b>Peinture</button>'+
+'<button onclick="var c=document.getElementById(\'cats\');c.style.display=c.style.display==\'flex\'?\'none\':\'flex\'"><b>•••</b>Plus</button>';
+document.getElementById('cats').before(s6);
+function discuter(){
+ document.querySelectorAll('.wa').forEach(function(a){
+  if(a.textContent.indexOf('WhatsApp')>-1)a.textContent='💬 Discuter';
+ });
+}
+discuter();
+new MutationObserver(discuter).observe(document.getElementById('list'),{childList:true});
+})();
+</script>
 </body>
 
