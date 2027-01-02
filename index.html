@@ -1067,50 +1067,115 @@ document.querySelector('.bottom').innerHTML=
 '<span id="btnFav" onclick="onlyFav=!onlyFav;afficher()"><b>❤️</b>Favoris</span>'+
 '<span onclick="basculerThemeApp()"><b>⚙️</b>Paramètres</span>';
 })();
- </script>
+ 
+</script>
  <style>
-.top-fixe{padding:12px 16px 2px!important}
-.logo{font-size:20px!important;font-style:italic}
-.logo .eclair{background:none!important;color:#38bdf8!important;font-size:30px;padding:0!important}
-.slogan{font-size:10px;color:#c7d7f5;font-style:italic;margin-left:44px;margin-top:-4px}
-.burger{font-size:24px;color:#fff;margin-right:8px}
-.cloche{background:#0a1f4d;border:1px solid #1e4fa3;border-radius:50%;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:18px!important}
-#pointNotif{display:block!important;background:#ef4444!important;border:none!important;top:-3px;right:-3px}
-.hero{background:radial-gradient(circle at 85% 20%,#1d6ff2 0,#0b2a6b 45%,#061a44 100%)!important;padding:18px!important;position:relative;overflow:hidden}
-.hero:after{content:"🏙️";position:absolute;right:8px;bottom:52px;font-size:74px;opacity:.5}
-.hero h2,.hero p,.hero .search-wrap{position:relative;z-index:2;max-width:78%}
-.hero .search-wrap{max-width:100%}
-.filtre-btn{border-radius:50%!important;width:42px!important}
-.rapides button{position:relative;font-size:12px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 16px rgba(0,0,0,.35)!important;border:1px solid rgba(255,255,255,.25)!important}
-.rapides b{font-size:27px!important}
-.badge3{position:absolute;top:-6px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.services6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 16px 0}
-.services6 button{background:#081c42;border:1px solid #1e4fa3;color:#fff;border-radius:16px;padding:12px 2px;font-size:10px;font-weight:700;cursor:pointer}
-.services6 b{display:block;font-size:22px;margin-bottom:5px}
-#cats{display:none}
-.card{border-radius:18px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 16px rgba(0,0,0,.35)!important}
-.photo,.photo-emoji{height:118px!important}
-.stars{color:#fbbf24!important}
-.call{background:linear-gradient(145deg,#1d6ff2,#0b3fa0)!important;border-radius:100px!important}
-.wa{border-radius:100px!important}
-.want{border-radius:100px!important;padding:8px!important;font-size:11px!important}
-.bottom span b{font-size:21px!important}
-.bottom .plus{width:58px!important;height:58px!important;background:radial-gradient(circle at 35% 30%,#38bdf8,#1256c9 70%)!important;border:2px solid #38bdf8}
+/* ===== TRA-TECH : interface bleu nuit ===== */
+body{background:#020b24!important;color:#fff!important;padding-bottom:96px!important}
+.top-fixe{position:static!important;background:#020b24!important;box-shadow:none!important;padding:14px 16px 4px!important}
+.logo{color:#fff!important;font-size:21px!important;font-style:italic;letter-spacing:.5px}
+.logo .eclair{background:none!important;color:#38bdf8!important;font-size:34px;padding:0!important}
+.logo .tech{color:#38bdf8!important}
+.slogan{font-size:10px;color:#c7d7f5;font-style:italic;margin:2px 0 0 46px}
+.burger{font-size:24px;color:#fff;margin-right:10px;cursor:pointer}
+.cloche{background:#0a1f4d;border:1px solid #1e4fa3;border-radius:50%;width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;font-size:19px!important}
+#pointNotif{display:flex!important;background:#ef4444!important;border:none!important;top:-4px;right:-4px;width:18px;height:18px;color:#fff;font-size:10px;font-weight:900;align-items:center;justify-content:center}
+.titre,.badge,.stats,.add-btn,.salut{display:none!important}
+#enligne-box{background:#0a1f4d!important;color:#fff!important;border:1px solid #1e4fa3}
+.hero{margin:12px 14px 0;border-radius:22px;padding:18px;border:1px solid #1e6ff2;position:relative;overflow:hidden;
+background:linear-gradient(100deg,#061a44 55%,rgba(6,26,68,.25)),url('hero.jpg') right center/cover no-repeat,#0b2a6b;min-height:196px}
+.hero .bienvenue{display:inline-block;background:#1256c9;color:#fff;padding:5px 12px;border-radius:100px;font-size:11px;font-weight:800}
+.hero h2{font-size:25px;line-height:1.18;margin-top:12px;max-width:72%}
+.hero h2 span{color:#22d3ee}
+.hero p{color:#dbeafe;font-size:13px;margin:8px 0 14px;max-width:66%}
+.hero .search-wrap{margin:0!important}
+.search-pill{background:#fff!important;border:none!important;border-radius:100px!important;padding:3px 6px 3px 14px!important}
+.search-pill input{color:#111!important}
+.filtre-btn{background:#1256c9!important;border-radius:50%!important;width:42px!important}
+.quartier-row{margin:12px 14px 0}
+.quartier-row select{background:#0a1f4d!important;color:#fff!important;border:1px solid #1e4fa3!important;border-radius:100px!important}
+.rapides{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 14px 0}
+.rapides button{position:relative;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:16px 2px 13px;font-size:12px;font-weight:800;cursor:pointer;
+box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -12px 18px rgba(0,0,0,.35),0 8px 16px rgba(0,0,0,.4)}
+.rapides b{display:block;font-size:28px;margin-bottom:7px}
+.rapides button:nth-child(1){background:linear-gradient(160deg,#2f8cff,#0b3fa0)}
+.rapides button:nth-child(2){background:linear-gradient(160deg,#c026d3,#5b21b6)}
+.rapides button:nth-child(3){background:linear-gradient(160deg,#4ade80,#15803d)}
+.rapides button:nth-child(4){background:linear-gradient(160deg,#fbbf24,#b45309)}
+.badge3{position:absolute;top:-7px;right:-5px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.section-titre{display:flex;justify-content:space-between;align-items:center;margin:22px 14px 0}
+.section-titre h3{font-size:16px;color:#fff}
+.section-titre span{color:#7dd3fc;background:#0a1f4d;border:1px solid #1e4fa3;padding:6px 12px;border-radius:100px;font-size:12px;font-weight:800;cursor:pointer}
+.services6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 14px 0}
+.services6 button{background:linear-gradient(165deg,#0d2a63,#061a44);border:1px solid #1e4fa3;color:#fff;border-radius:16px;padding:13px 1px 10px;font-size:10px;font-weight:800;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.services6 b{display:block;font-size:23px;margin-bottom:6px}
+#cats{display:none;gap:10px;overflow-x:auto;padding:12px 14px 6px}
+.cats button{background:none;border:none;color:#fff;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap}
+.cats .rond{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:25px;background:#0a1f4d!important;border:1px solid #1e4fa3}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 14px}
+.card{background:linear-gradient(165deg,#0d2a63,#061a44)!important;border:1px solid #1e6ff2!important;border-radius:18px!important;color:#fff;padding:11px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 18px rgba(0,0,0,.4)!important;position:relative}
+.card.premium{border-color:#fbbf24!important}
+.card-main{display:flex;flex-direction:column;gap:9px}
+.photo,.photo-emoji{width:100%!important;height:118px!important;border-radius:14px!important;object-fit:cover}
+.photo-emoji{background:#0a1f4d!important;display:flex;align-items:center;justify-content:center;font-size:46px}
+.info h3{font-size:15px}.job{color:#c7d7f5!important;font-size:12px}.loc{color:#93a9d4!important;font-size:12px}
+.stars{color:#fbbf24!important;font-size:13px;font-weight:800}
+.premium-tag{background:#fef3c7;color:#92400e;font-size:9px;padding:2px 7px;border-radius:100px}
+.card-bottom{display:flex;flex-direction:column;gap:8px;margin-top:11px}
+.price{color:#fff!important;font-size:12px;font-weight:800;text-align:center}
+.btn{padding:11px 10px;border-radius:100px!important;border:none;font-weight:900;font-size:12px;text-decoration:none;text-align:center;cursor:pointer;display:block}
+.call{background:linear-gradient(160deg,#2f8cff,#0b3fa0)!important;color:#fff!important}
+.wa{background:#0a1f4d!important;color:#fff!important;border:1px solid #1e4fa3!important}
+.want{background:#123a7d!important;color:#fff!important;width:100%;margin-top:8px;padding:9px!important;font-size:11px!important}
+.del{background:none;border:none;color:#fca5a5;font-size:10px;font-weight:800;cursor:pointer}
+.discu{margin:12px 14px 0;background:linear-gradient(165deg,#0d2a63,#061a44);border:1px solid #1e4fa3;border-radius:18px;padding:16px;color:#fff;cursor:pointer}
+.discu p{color:#93a9d4;font-size:13px;margin-top:4px}
+.prem-bande{margin:16px 14px 0;background:linear-gradient(100deg,#2a1e03,#6b4e06);border:1px solid #f59e0b;border-radius:18px;padding:16px;color:#fff;cursor:pointer;
+display:flex;justify-content:space-between;align-items:center;gap:12px}
+.prem-bande h3{font-size:16px}.prem-bande p{font-size:12px;color:#fde68a;margin-top:3px}
+.prem-bande span{background:linear-gradient(160deg,#fde047,#f59e0b);color:#111;font-weight:900;font-size:12px;padding:11px 15px;border-radius:100px;white-space:nowrap}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#020b24!important;border-top:1px solid #123a7d!important;
+padding:9px 4px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:center;z-index:20}
+.bottom span{font-size:10px;text-align:center;color:#93a9d4;cursor:pointer;padding:5px 7px}
+.bottom b{display:block;font-size:21px}
+.bottom span.actif{color:#38bdf8!important}
+.bottom .plus{background:radial-gradient(circle at 35% 30%,#38bdf8,#1256c9 72%)!important;color:#fff!important;width:58px;height:58px;border-radius:50%!important;
+font-size:30px!important;display:flex;align-items:center;justify-content:center;margin-top:-28px;border:2px solid #38bdf8;box-shadow:0 10px 22px rgba(18,86,201,.55)}
 </style>
 <script>
 (function(){
 var row=document.querySelector('.logo-row');
-var burger=document.createElement('span');burger.className='burger';burger.textContent='☰';
-burger.onclick=function(){window.scrollTo(0,0)};
-row.insertBefore(burger,row.firstChild);
-var slogan=document.createElement('div');slogan.className='slogan';
-slogan.textContent="Plus qu'une plateforme... Une communauté !";
-row.after(slogan);
-var rapides=document.querySelectorAll('.rapides button');
-rapides[0].innerHTML='<span class="badge3">3</span><b>👥</b>Forum';
-rapides[1].innerHTML='<b>🎧</b>Service Client';
-rapides[2].innerHTML='<b>👑</b>Premium';
-rapides[3].innerHTML='<b>👛</b>Mes Transactions';
+if(!document.querySelector('.burger')){
+ var burger=document.createElement('span');burger.className='burger';burger.textContent='☰';
+ burger.onclick=function(){window.scrollTo(0,0)};
+ row.insertBefore(burger,row.firstChild);
+ var slogan=document.createElement('div');slogan.className='slogan';
+ slogan.textContent="Plus qu'une plateforme... Une communauté !";
+ row.after(slogan);
+ document.getElementById('pointNotif').textContent='3';
+}
+var hero=document.createElement('div');hero.className='hero';
+hero.innerHTML='<span class="bienvenue">⭐ Bienvenue sur TRA-TECH</span>'+
+'<h2>Trouvez votre<br><span>professionnel idéal</span></h2>'+
+'<p>Travaillez, échangez et développez vos projets avec confiance.</p>';
+var search=document.querySelector('.search-wrap');
+search.before(hero);hero.appendChild(search);
+document.getElementById('search').placeholder='Rechercher un service...';
+var quartier=document.querySelector('.quartier-row');hero.after(quartier);
+var rapides=document.createElement('div');rapides.className='rapides';
+rapides.innerHTML=
+'<button onclick="ouvrirForum()"><span class="badge3">3</span><b>👥</b>Forum</button>'+
+'<button onclick="ouvrirServiceClient()"><b>🎧</b>Service Client</button>'+
+'<button onclick="document.getElementById(\'modalPayer\').style.display=\'block\'"><b>👑</b>Premium</button>'+
+'<button onclick="document.getElementById(\'modalPayer\').style.display=\'block\'"><b>👛</b>Mes Transactions</button>';
+quartier.after(rapides);
+function titre(txt,action){
+ var d=document.createElement('div');d.className='section-titre';
+ d.innerHTML='<h3>'+txt+'</h3><span onclick="'+action+'">Voir tout →</span>';return d;
+}
+var cats=document.getElementById('cats');
+rapides.after(titre('▦ Nos Services',"cat='Tous';afficher()"));
 var s6=document.createElement('div');s6.className='services6';
 s6.innerHTML=
 '<button onclick="cat=\'Électricien\';afficher()"><b>⚡</b>Électricité</button>'+
@@ -1119,14 +1184,28 @@ s6.innerHTML=
 '<button onclick="cat=\'Femme de ménage\';afficher()"><b>🧹</b>Nettoyage</button>'+
 '<button onclick="cat=\'Peintre\';afficher()"><b>🎨</b>Peinture</button>'+
 '<button onclick="var c=document.getElementById(\'cats\');c.style.display=c.style.display==\'flex\'?\'none\':\'flex\'"><b>•••</b>Plus</button>';
-document.getElementById('cats').before(s6);
+document.querySelectorAll('.section-titre')[0].after(s6);s6.after(cats);
+var list=document.getElementById('list');
+cats.after(titre('🏆 Professionnels à la une',"cat='Tous';onlyFav=false;afficher()"));
+document.querySelectorAll('.section-titre')[1].after(list);
+var bas=document.createElement('div');
+bas.innerHTML='<div class="section-titre"><h3>💬 Dernières discussions</h3><span onclick="ouvrirForum()">Voir plus →</span></div>'+
+'<div class="discu" onclick="ouvrirForum()"><b>Le forum Tra-tech</b><p>Découvrez ce que la communauté partage...</p></div>'+
+'<div class="prem-bande" onclick="document.getElementById(\'modalPayer\').style.display=\'block\'"><div><h3>👑 Passez Premium</h3><p>Profitez d\'avantages exclusifs et d\'un support prioritaire.</p></div><span>Découvrir →</span></div>';
+list.after(bas);
+document.querySelector('.bottom').innerHTML=
+'<span class="actif" onclick="onlyFav=false;afficher();window.scrollTo(0,0)"><b>🏠</b>Accueil</span>'+
+'<span onclick="ouvrirRecherche()"><b>🧭</b>Explorer</span>'+
+'<span class="plus" onclick="if(!bloquerSiExpire())document.getElementById(\'modalAdd\').style.display=\'block\'">+</span>'+
+'<span id="btnFav" onclick="onlyFav=!onlyFav;afficher()"><b>⭐</b>Favoris</span>'+
+'<span onclick="basculerThemeApp()"><b>⚙️</b>Paramètres</span>';
 function discuter(){
  document.querySelectorAll('.wa').forEach(function(a){
   if(a.textContent.indexOf('WhatsApp')>-1)a.textContent='💬 Discuter';
  });
 }
 discuter();
-new MutationObserver(discuter).observe(document.getElementById('list'),{childList:true});
+new MutationObserver(discuter).observe(list,{childList:true});
 })();
 </script>
 </body>
