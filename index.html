@@ -926,463 +926,183 @@ if(n.nodeType===3){var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else i
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
  </script>
- <style>
+<style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#04091a;color:#fff;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;padding-bottom:96px;overflow-x:hidden}
+html,body{height:100dvh;overflow:hidden}
+body{background:#04091a;color:#fff;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
 a{text-decoration:none}
 .courbe{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.courbe:before{content:'';position:absolute;width:150vw;height:150vw;right:-72vw;top:14vh;border-radius:50%;
-background:radial-gradient(circle at 35% 35%,rgba(212,175,55,.32),rgba(18,86,201,.45) 45%,rgba(4,9,26,0) 72%);border:2px solid rgba(212,175,55,.55)}
-.courbe:after{content:'';position:absolute;width:150vw;height:150vw;right:-79vw;top:18vh;border-radius:50%;border:1px solid rgba(255,255,255,.22)}
-.top-fixe,.stats,.add-btn,.quartier-row{display:none!important}
-#haut-fixe{position:sticky;top:0;z-index:40;background:rgba(4,9,26,.95);backdrop-filter:blur(14px);padding:14px 16px 12px;border-bottom:1px solid rgba(212,175,55,.35)}
-.ligne-logo{display:flex;align-items:center;gap:12px}
-.onglet-logo{background:linear-gradient(120deg,#0a2456,#1256c9);border:1px solid rgba(212,175,55,.6);border-radius:16px 16px 4px 4px;
-padding:10px 18px;font-size:21px;font-weight:900;font-style:italic}
-.onglet-logo span{color:#d4af37}
-.cloche{margin-left:auto;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
-display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;position:relative}
-.profil-pic{width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#d4af37,#f6e27a);display:flex;align-items:center;justify-content:center;
-font-size:22px;border:2px solid #fff;position:relative;cursor:pointer}
-.profil-pic:after{content:'';position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #04091a}
-#enligne-box{margin-top:10px;background:rgba(34,197,94,.14);color:#4ade80;border-radius:100px;padding:7px 12px;font-size:12px;display:inline-block;cursor:pointer}
-.search-wrap{display:flex;gap:8px;margin-top:12px}
-.search-pill{flex:1;background:#fff;border-radius:14px;display:flex;align-items:center;padding:0 14px;gap:8px}
-#search{flex:1;border:none;outline:none;background:#fff;color:#0f1e3d;font-size:15px;padding:14px 0;width:100%}
-.filtre-btn{background:#d4af37;color:#111;border:none;border-radius:12px;width:50px;font-size:19px;cursor:pointer}
-.quartier-row2{display:flex;justify-content:flex-end;margin-top:10px}
-#quartierFiltre{background:#0a2456;color:#fff;border:1px solid rgba(212,175,55,.6);border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px}
-.titre-services{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:17px;font-weight:800}
-.titre-services .grille{color:#d4af37;letter-spacing:2px}
-.services6{display:flex;gap:9px;margin-top:12px}
-.services6 button{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:14px;
-padding:12px 2px;font-size:11px;font-weight:700;cursor:pointer}
-.services6 b{display:block;font-size:19px;margin-bottom:4px}
-.services6 .fleche{flex:0 0 44px;border-radius:50%;background:#d4af37;color:#111;font-size:19px;font-weight:900}
-#cats{display:none;flex-wrap:wrap;gap:8px;padding:16px;position:relative;z-index:1}
-.cats button{background:none;border:none;color:#fff;font-size:11px;font-weight:700;width:64px;cursor:pointer}
-.cats .rond{width:52px;height:52px;margin:0 auto 5px;border-radius:16px;background:rgba(255,255,255,.08);
-border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:23px}
-.titre-trophee{display:flex;align-items:center;gap:10px;margin:20px 16px 0;position:relative;z-index:1}
-.titre-trophee .trophee{font-size:27px}
-.titre-trophee h3{font-size:16px}
-.voir-tout{margin-left:auto;background:rgba(212,175,55,.15);border:1px solid #d4af37;color:#f6e27a;border-radius:10px;
-padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px;position:relative;z-index:1}
-.card{background:#fff;color:#0f1e3d;border-radius:20px;padding:10px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
-.card.premium{outline:2px solid #d4af37}
-.photo{width:100%;height:112px;object-fit:cover;border-radius:14px;display:block}
-.photo-emoji{height:112px;border-radius:14px;background:linear-gradient(150deg,#e3edff,#fef3c7);display:flex;align-items:center;justify-content:center;font-size:46px}
-.info h3{font-size:15px;margin-top:9px}
-.premium-tag{color:#d97706;font-size:11px}
-.job{color:#1256c9;font-weight:700;font-size:12px;margin-top:2px}
-.loc{color:#94a3b8;font-size:12px;margin-top:2px}
-.stars{color:#f59e0b;font-size:12px;margin-top:2px}
-.price{font-weight:800;font-size:13px;margin:9px 0}
-.btn{display:block;text-align:center;border:none;border-radius:12px;padding:12px;font-weight:800;font-size:14px;cursor:pointer;width:100%}
-.call{background:#1256c9;color:#fff;margin-bottom:7px}
-.wa{background:#22c55e;color:#fff}
-.want{background:#f1f5fb;color:#0f1e3d;margin-top:7px}
-.del{background:none;border:none;font-size:11px;font-weight:700;cursor:pointer;color:#94a3b8}
-.forum-bar{margin:22px 16px 0;background:linear-gradient(110deg,#0a2456,#1256c9);border:1px solid rgba(212,175,55,.55);
-border-radius:16px 16px 0 0;padding:15px 16px;display:flex;align-items:center;position:relative;z-index:1}
-.forum-bar b{font-size:16px}.forum-bar b span{color:#d4af37}
-.pub-bar{margin:0 16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-top:none;
-padding:12px 16px;display:flex;align-items:center;gap:12px;position:relative;z-index:1}
-.pub-profil{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#1256c9,#7dd3fc);display:flex;align-items:center;justify-content:center;font-size:19px;border:2px solid #d4af37}
-.pub-phones{margin-left:auto;display:flex;gap:8px;font-size:26px;transform:rotate(-18deg)}
-.pub-zone{margin:0 16px;height:300px;border-radius:0 0 22px 22px;overflow:hidden;position:relative;z-index:1;
-border:1px solid rgba(255,255,255,.16);border-top:none;background:#0a2456}
-.pub-zone img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .5s}
-.pub-legende{position:absolute;left:0;right:0;bottom:0;padding:36px 16px 14px;font-weight:800;font-size:18px;
-background:linear-gradient(transparent,rgba(4,9,26,.94))}
-.pub-legende small{display:block;color:#f6e27a;font-size:12px;letter-spacing:.5px}
-.bottom{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(4,9,26,.97);border-top:1px solid rgba(212,175,55,.4);
-display:flex;justify-content:space-around;align-items:flex-end;padding:10px 4px 12px}
-.bottom span{color:#cbd8f2;font-size:11px;font-weight:700;text-align:center;cursor:pointer;line-height:1.5}
-.bottom span b{display:block;font-size:20px}
-.bottom span.actif{color:#d4af37}
-.bottom .plus{width:58px;height:58px;border-radius:50%;background:#d4af37;color:#111;font-size:30px;font-weight:900;
-display:flex;align-items:center;justify-content:center;margin-top:-26px;border:4px solid #04091a;box-shadow:0 12px 24px rgba(212,175,55,.4)}
+.courbe:before{content:'';position:absolute;width:150vw;height:150vw;right:-72vw;top:14vh;border-radius:50%;border:2px solid rgba(212,175,55,.55)}
+.courbe:after{content:'';position:absolute;width:150vw;height:150vw;right:-79vw;top:18vh;border-radius:50%;border:1px solid rgba(212,175,55,.3)}
+.top-fixe,.stats,#cats{display:none!important}
+#haut-fixe{position:relative;z-index:2;padding:8px 12px 0}
+.ligne-logo{display:flex;align-items:center;gap:7px}
+.onglet-logo{background:linear-gradient(135deg,#1256c9,#0a2a6b);border:1px solid #d4af37;border-radius:12px;padding:8px 12px;font-weight:900;font-size:18px}
+.onglet-logo span{color:#f6e27a}
+.cloche{font-size:20px;position:relative;cursor:pointer}
+.badge-ligne{border:1px solid #d4af37;border-radius:20px;padding:4px 9px;font-size:12px;white-space:nowrap;cursor:pointer}
+.badge-ligne i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc71;margin-right:4px}
+.langue{margin-left:auto;display:flex;gap:4px}
+.langue button{background:none;border:1px solid #d4af37;color:#fff;padding:3px 7px;border-radius:8px;font-size:12px}
+.langue button.actif{background:#d4af37;color:#111;font-weight:800}
+.profil-pic{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;background:#123;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.profil-pic img{width:100%;height:100%;object-fit:cover}
+.search-wrap{display:flex;gap:8px;margin-top:10px}
+.search-pill{flex:1;background:#fff;color:#111;border-radius:24px;padding:10px 14px;display:flex;gap:8px;align-items:center}
+.search-pill input{border:none;outline:none;flex:1;font-size:15px;background:none}
+.filtre-btn{background:#d4af37;border:none;border-radius:14px;padding:0 16px;font-size:17px}
+.quartier-row2{margin-top:8px;text-align:right}
+.quartier-row2 select{background:#0a2a6b;color:#fff;border:1px solid #d4af37;border-radius:12px;padding:7px 10px}
+.titre-services{margin:12px 0 8px;font-weight:800}
+.titre-services .grille{color:#d4af37}
+.services6{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.services6::-webkit-scrollbar{display:none}
+.services6 button{flex:0 0 auto;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(212,175,55,.4);border-radius:14px;padding:9px 12px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.titre-trophee{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;position:relative;z-index:2}
+.titre-trophee h3{flex:1;font-size:16px}
+.voir-tout{color:#f6e27a;font-size:13px;cursor:pointer}
+.zone-milieu{display:flex;gap:10px;padding:0 10px;position:relative;z-index:2;height:calc(100dvh - 500px);min-height:185px}
+#list{flex:1.9;overflow-y:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+#list::-webkit-scrollbar{display:none}
+.colonne-pub{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+.pub-trav,.pub-louer{flex:1;min-height:0;border:1px solid #d4af37;border-radius:16px;overflow:hidden;position:relative;background:#0a1628;text-align:center}
+.pub-trav img,.pub-louer img{width:100%;height:100%;object-fit:cover}
+.pub-trav .etiquette{position:absolute;top:0;left:0;z-index:2;background:#d4af37;color:#111;font-weight:bold;padding:3px 10px;border-radius:0 0 12px 0;font-size:13px}
+.pub-trav .nom-pub{position:absolute;left:0;right:0;bottom:0;z-index:2;background:linear-gradient(transparent,#000);padding:16px 6px 6px;font-size:13px}
+.pub-louer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
+.pub-louer b{color:#d4af37}
+.pub-louer button{background:none;border:1px solid #d4af37;color:#d4af37;border-radius:20px;padding:4px 12px}
+.card{background:#070b18;color:#fff;border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.photo,.photo-emoji{width:74px;height:74px;flex:0 0 74px;border-radius:14px;object-fit:cover}
+.info{flex:1;min-width:110px}
+.info h3{font-size:17px}
+.loc{color:#9fb0d0;font-size:13px}
+.price{color:#f6e27a;margin:4px 0;font-size:13px}
+.boutons-trav{display:flex;gap:6px;width:100%}
+.boutons-trav .btn{flex:1;text-align:center;padding:8px 2px;font-size:13px;border-radius:12px;border:none;cursor:pointer}
+.call{background:#22c55e;color:#fff}
+.btn-appeler{background:#d4af37;color:#111}
+.want{background:rgba(255,255,255,.12);color:#fff}
+.del{color:#9fb0d0;font-size:12px;cursor:pointer}
+.forum-bar{position:relative;z-index:2;margin:10px;border:1px solid rgba(212,175,55,.5);border-radius:14px;padding:9px 12px;display:flex;justify-content:space-between;background:rgba(10,22,40,.85)}
+.forum-bar span{color:#d4af37}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#060d20;border-top:1px solid rgba(212,175,55,.4);display:flex;justify-content:space-around;align-items:center;padding:8px 4px 12px}
+.bottom span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;cursor:pointer;color:#cbd5e1}
+.bottom span b{font-size:19px}
+.bottom .actif{color:#f6e27a}
+.bottom .plus{width:56px;height:56px;border-radius:50%;background:#d4af37;color:#111;font-size:30px;font-weight:900;justify-content:center;margin-top:-26px;border:4px solid #04091a}
 .modal{display:none;position:fixed;inset:0;background:rgba(4,9,26,.72);z-index:80;overflow-y:auto;padding:24px 16px}
 .modal .box{background:#fff;color:#0f1e3d;border-radius:24px;max-width:480px;margin:0 auto;padding:24px}
 .modal label{display:block;font-size:13px;font-weight:700;color:#334155;margin:14px 0 5px}
-.modal input,.modal select,.modal textarea{width:100%;background:#f6f8fc;color:#0f1e3d;border:1px solid #e6ebf5;border-radius:12px;padding:13px;font-size:15px}
-.modal button{border:none;border-radius:12px;padding:14px 18px;font-weight:800;font-size:14px;cursor:pointer}
+.modal input,.modal select,.modal textarea{width:100%;background:#f6f8fc;color:#0f1e3d;border:1px solid #e6ebf5;border-radius:12px;padding:12px}
+.modal button{border:none;border-radius:12px;padding:14px 18px;font-weight:800;cursor:pointer}
 .modal .save{width:100%;background:#1256c9;color:#fff;margin-top:16px}
 .modal .close{width:100%;background:#f1f5fb;color:#0f1e3d;margin-top:9px}
 </style>
 <script>
+/* TES PUBS À LOUER : mets les liens des photos ici */
+var PUBS_A_LOUER=[];
 (function(){
-var courbe=document.createElement('div');courbe.className='courbe';document.body.prepend(courbe);
+var lang=localStorage.getItem('tratech_lang')||'fr';
+/* Courbe dorée */
+var courbe=document.createElement('div');courbe.className='courbe';
+document.body.prepend(courbe);
+/* Haut fixe */
 var haut=document.createElement('div');haut.id='haut-fixe';
 haut.innerHTML='<div class="ligne-logo"><div class="onglet-logo">⚡ TRA-<span>Tech</span></div></div>';
 document.body.prepend(haut);
 var ligne=haut.querySelector('.ligne-logo');
 var cloche=document.querySelector('.cloche');if(cloche)ligne.appendChild(cloche);
+var badge=document.createElement('span');badge.className='badge-ligne';
+badge.onclick=function(){if(typeof voirEnLigne==='function')voirEnLigne()};
+ligne.appendChild(badge);
+function majLigne(){
+ var n=document.getElementById('nombre-en-ligne');
+ badge.innerHTML='<i></i>'+(n?n.textContent:'0')+' en ligne';
+}
+majLigne();setInterval(majLigne,2000);
+var langue=document.createElement('span');langue.className='langue';
+langue.innerHTML='<button data-l="fr">FR</button><button data-l="en">EN</button>';
+ligne.appendChild(langue);
+langue.querySelectorAll('button').forEach(function(b){
+ if(b.dataset.l===lang)b.className='actif';
+ b.onclick=function(){localStorage.setItem('tratech_lang',b.dataset.l);location.reload()};
+});
 var pic=document.createElement('div');pic.className='profil-pic';pic.textContent='👤';
+var profil=localStorage.getItem('tratech-profil');
+if(profil)pic.innerHTML='<img src="'+profil+'">';
 pic.onclick=function(){var p=document.querySelector('[onclick*="ouvrirPatron"]');if(p)p.click()};
 ligne.appendChild(pic);
-var enligne=document.getElementById('enligne-box');if(enligne)haut.appendChild(enligne);
-var search=document.querySelector('.search-wrap');haut.appendChild(search);
-document.getElementById('search').placeholder='Rechercher';
+/* Recherche + quartiers */
+haut.appendChild(document.querySelector('.search-wrap'));
+document.getElementById('search').placeholder=lang==='en'?'Search':'Rechercher';
 var qr=document.createElement('div');qr.className='quartier-row2';
-qr.appendChild(document.getElementById('quartierFiltre'));haut.appendChild(qr);
+var sel=document.getElementById('quartierFiltre');
+qr.appendChild(sel);haut.appendChild(qr);
+function nomQuartiers(){
+ if(sel.options.length)sel.options[0].textContent=
+  lang==='en'?'All neighbourhoods':'Tous les quartiers';
+}
+nomQuartiers();setInterval(nomQuartiers,2000);
+/* Services, Tous les travailleurs en premier */
 var ts=document.createElement('div');ts.className='titre-services';
 ts.innerHTML='<span class="grille">▦</span> Nos services';haut.appendChild(ts);
 var s6=document.createElement('div');s6.className='services6';
 s6.innerHTML=
-'<button onclick="cat=\'Électricien\';afficher()"><b>⚡</b>Électricité</button>'+
-'<button onclick="cat=\'Plombier\';afficher()"><b>🚰</b>Plomberie</button>'+
+'<button onclick="cat=\'Tous\';onlyFav=false;afficher()"><b>👥</b>Tous les travailleurs</button>'+
+'<button onclick="cat=\'Électricien\';afficher()"><b>⚡</b>Électricien</button>'+
+'<button onclick="cat=\'Plombier\';afficher()"><b>🚰</b>Plombier</button>'+
 '<button onclick="cat=\'Réparateur téléphone\';afficher()"><b>🔧</b>Réparation</button>'+
 '<button onclick="cat=\'Femme de ménage\';afficher()"><b>🧹</b>Nettoyage</button>'+
-'<button onclick="cat=\'Peintre\';afficher()"><b>🎨</b>Peinture</button>'+
-'<button class="fleche" id="flecheMetiers">→</button>';
+'<button onclick="cat=\'Peintre\';afficher()"><b>🎨</b>Peintre</button>';
 haut.appendChild(s6);
-document.getElementById('flecheMetiers').onclick=function(){
- var c=document.getElementById('cats');
- c.style.display=(c.style.display==='flex')?'none':'flex';
- if(c.style.display==='flex')c.scrollIntoView({behavior:'smooth'});
-};
+/* Titre + zone milieu */
 var list=document.getElementById('list');
 var tt=document.createElement('div');tt.className='titre-trophee';
-tt.innerHTML='<span class="trophee">🏆</span><h3>Professionnels à la une</h3>'+
+tt.innerHTML='<span>🏆</span><h3>Professionnels à la une</h3>'+
 '<span class="voir-tout" onclick="cat=\'Tous\';onlyFav=false;afficher()">Voir tout</span>';
 list.before(tt);
-var bas=document.createElement('div');
-bas.innerHTML='<div class="forum-bar"><b>TRA-<span>TECH</span> Forum</b>'+
-'<span class="voir-tout" onclick="ouvrirForum()">Voir tout</span></div>'+
-'<div class="pub-bar"><div class="pub-profil">👤</div><b>Pub</b><div class="pub-phones"><span>📱</span><span>📱</span></div></div>'+
-'<div class="pub-zone"><img id="pub-img"><div class="pub-legende" id="pub-legende"></div></div>';
-list.after(bas);
-var img=document.getElementById('pub-img'),leg=document.getElementById('pub-legende'),i=0;
-function montrerPub(){
- var liste=(typeof travailleurs!=='undefined'?travailleurs:[]).filter(function(t){return t.photo});
- if(!liste.length){leg.innerHTML='<small>TRA-TECH</small>Nos travailleurs arrivent';return}
- var t=liste[i%liste.length];i++;
- img.style.opacity=0;
- setTimeout(function(){
-  img.src=t.photo;
-  leg.innerHTML='<small>'+t.metier+' • '+t.quartier+'</small>'+t.nom;
-  img.style.opacity=1;
- },250);
-}
-montrerPub();setInterval(montrerPub,3000);
-var bottom=document.querySelector('.bottom');
-bottom.innerHTML='<span id="btnFav" style="display:none"></span>'+
-'<span class="actif" onclick="cat=\'Tous\';onlyFav=false;afficher();window.scrollTo({top:0,behavior:\'smooth\'})"><b>⌂</b>Accueil</span>'+
-'<span onclick="ouvrirRecherche()"><b>◎</b>Explorer</span>'+
-'<span class="plus" onclick="if(!bloquerSiExpire())document.getElementById(\'modalAdd\').style.display=\'block\'">+</span>'+
-'<span onclick="document.getElementById(\'modalPayer\').style.display=\'block\'"><b>★</b>Payer</span>'+
-'<span onclick="ouvrirServiceClient()"><b>🎧</b>Service client</span>';
-if(typeof afficher==='function')afficher();
-})();
-</script>
- <style>
-/* Cartes noires et courtes */
-.card{background:#070b18!important;color:#fff!important;border:1px solid rgba(212,175,55,.45);padding:8px}
-.photo,.photo-emoji{height:78px!important}
-.info h3{color:#fff;font-size:14px;margin-top:6px}
-.loc{color:#9fb0d0}
-.price{color:#f6e27a;margin:5px 0;font-size:12px}
-.btn{padding:9px;font-size:13px;border-radius:10px}
-.call{margin-bottom:5px}
-.want{background:rgba(255,255,255,.1)!important;color:#fff!important;margin-top:5px}
-.del{color:#9fb0d0}
-/* Services qui défilent gauche-droite */
-.services6{overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-.services6::-webkit-scrollbar{display:none}
-.services6 button{flex:0 0 74px}
-.services6 .fleche{display:none}
-#cats{display:none!important}
-/* Vrais téléphones dans la barre Pub */
-.pub-phones{transform:none;gap:6px}
-.pub-phones img{width:34px;height:52px;object-fit:cover;border-radius:7px;border:1px solid rgba(212,175,55,.7);transform:rotate(-10deg)}
-.pub-phones img:last-child{transform:rotate(10deg)}
-</style>
-<script>
-(function(){
-/* 1. Tous les métiers dans la ligne qui défile */
-var s6=document.querySelector('.services6');
-var cats=document.querySelectorAll('#cats button');
-cats.forEach(function(c){
- var b=document.createElement('button');
- b.innerHTML=c.innerHTML;
- b.onclick=function(){c.click()};
- s6.appendChild(b);
-});
-/* 2. Vraies images de téléphones */
-var phones=[
- {img:'https://images.unsplash.com/photo-1592750475338-74cb14b21085?w=800',t:'iPhone',s:'TRA-TECH • Téléphones'},
- {img:'https://images.unsplash.com/photo-1616348436168-de43ad0db179?w=800',t:'iPhone Pro',s:'TRA-TECH • Téléphones'},
- {img:'https://images.unsplash.com/photo-1610945415295-d9bbf067f59c?w=800',t:'Samsung Galaxy',s:'TRA-TECH • Téléphones'},
- {img:'https://images.unsplash.com/photo-1565849904461-04a58ad377e0?w=800',t:'Samsung',s:'TRA-TECH • Téléphones'},
- {img:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800',t:'Smartphones',s:'TRA-TECH • Téléphones'}
-];
-var pp=document.querySelector('.pub-phones');
-if(pp)pp.innerHTML='<img src="'+phones[0].img+'"><img src="'+phones[2].img+'">';
-/* 3. Pub : travailleurs + téléphones si moins de 10 travailleurs */
-var zone=document.querySelector('.pub-zone');
-if(!zone)return;
-var nouvelle=zone.cloneNode(true);
-zone.replaceWith(nouvelle);
-var img=nouvelle.querySelector('img');
-var leg=nouvelle.querySelector('.pub-legende');
-var i=0;
-function montrer(){
- var trav=(typeof travailleurs!=='undefined'?travailleurs:[])
-  .filter(function(t){return t.photo})
-  .map(function(t){return{img:t.photo,t:t.nom,s:t.metier+' • '+t.quartier}});
- var liste=trav.length>=10?trav:trav.concat(phones);
- if(!liste.length)liste=phones;
- var p=liste[i%liste.length];i++;
- img.style.opacity=0;
- setTimeout(function(){
-  img.src=p.img;
-  leg.innerHTML='<small>'+p.s+'</small>'+p.t;
-  img.style.opacity=1;
- },250);
-}
-montrer();setInterval(montrer,3000);
-})();
-</script>
- <style>
-#btn-langue{background:rgba(255,255,255,.08);border:1px solid rgba(212,175,55,.6);color:#f6e27a;
-border-radius:100px;padding:8px 12px;font-weight:800;font-size:12px;cursor:pointer}
-.profil-pic img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-</style>
-<script>
-(function(){
-/* 1. Photo de profil depuis la galerie */
-var pic=document.querySelector('.profil-pic');
-var input=document.createElement('input');
-input.type='file';input.accept='image/*';input.style.display='none';
-document.body.appendChild(input);
-function montrerProfil(src){
- if(src)pic.innerHTML='<img src="'+src+'">';
-}
-montrerProfil(localStorage.getItem('tratech-profil'));
-pic.onclick=function(){input.click()};
-input.onchange=function(){
- var f=input.files[0];if(!f)return;
- var r=new FileReader();
- r.onload=function(){
-  var im=new Image();
-  im.onload=function(){
-   var c=document.createElement('canvas');
-   c.width=c.height=200;
-   c.getContext('2d').drawImage(im,0,0,200,200);
-   var src=c.toDataURL('image/jpeg',.8);
-   localStorage.setItem('tratech-profil',src);
-   montrerProfil(src);
-  };
-  im.src=r.result;
- };
- r.readAsDataURL(f);
-};
-/* 2. Langue FR / EN */
-var dico=[
-['Nos services','Our services'],
-['Électricité','Electricity'],['Plomberie','Plumbing'],
-['Réparation','Repair'],['Nettoyage','Cleaning'],['Peinture','Painting'],
-['Professionnels à la une','Featured professionals'],
-['Voir tout','See all'],['Rechercher','Search'],
-['Tous les quartiers','All neighbourhoods'],
-['Accueil','Home'],['Explorer','Explore'],['Payer','Pay'],
-['Service client','Support client'],
-['Appeler','Call'],['Je veux ce travailleur','I want this worker'],
-['Pub','Ad'],['Téléphones','Phones'],
-['Nos travailleurs arrivent','Our workers are coming']
-];
-var langue=localStorage.getItem('tratech-langue')||'fr';
-var btn=document.createElement('button');
-btn.id='btn-langue';
-var ligne=document.querySelector('.ligne-logo');
-ligne.insertBefore(btn,pic);
-function traduire(){
- btn.textContent='🌐 '+(langue==='fr'?'FR':'EN');
- var sens=langue==='fr'?1:0, cible=langue==='fr'?0:1;
- var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- var noeuds=[];
- while(walker.nextNode())noeuds.push(walker.currentNode);
- noeuds.forEach(function(n){
-  var t=n.textContent.trim();
-  dico.forEach(function(p){
-   if(t===p[sens])n.textContent=n.textContent.replace(p[sens],p[cible]);
-   else if(t.indexOf(p[sens])>-1 && p[sens].length>4)
-    n.textContent=n.textContent.split(p[sens]).join(p[cible]);
-  });
- });
- document.querySelectorAll('option').forEach(function(o){
-  dico.forEach(function(p){
-   if(o.textContent.trim()===p[sens])o.textContent=p[cible];
-  });
- });
- var s=document.getElementById('search');
- if(s)s.placeholder=langue==='fr'?'Rechercher':'Search';
-}
-btn.onclick=function(){
- langue=langue==='fr'?'en':'fr';
- localStorage.setItem('tratech-langue',langue);
- traduire();
-};
-traduire();
-new MutationObserver(function(){traduire()})
- .observe(document.getElementById('list'),{childList:true});
-})();
-</script>
- <script>
-(function(){
-function ouvrirFenetre(mots){
- var modals=document.querySelectorAll('.modal');
- for(var i=0;i<modals.length;i++){
-  var t=(modals[i].id+' '+modals[i].textContent).toLowerCase();
-  for(var j=0;j<mots.length;j++){
-   if(t.indexOf(mots[j])>-1){modals[i].style.display='block';return}
-  }
- }
- alert('Fenêtre introuvable : '+mots[0]);
-}
-var bottom=document.querySelector('.bottom');
-bottom.innerHTML='<span id="btnFav" style="display:none"></span>'+
-'<span class="actif" id="nav-home"><b>⌂</b>Accueil</span>'+
-'<span id="nav-explorer"><b>◎</b>Explorer</span>'+
-'<span class="plus" id="nav-plus">+</span>'+
-'<span id="nav-pay"><b>★</b>Payer</span>'+
-'<span id="nav-support"><b>🎧</b>Service client</span>';
-document.getElementById('nav-home').onclick=function(){
- cat='Tous';onlyFav=false;afficher();
- window.scrollTo({top:0,behavior:'smooth'});
-};
-document.getElementById('nav-explorer').onclick=function(){
- document.querySelector('.services6').scrollIntoView({behavior:'smooth'});
- document.getElementById('search').focus();
-};
-document.getElementById('nav-plus').onclick=function(){
- ouvrirFenetre(['add a worker','ajouter un travailleur','whatsapp number']);
-};
-document.getElementById('nav-pay').onclick=function(){
- ouvrirFenetre(['premium','payer','pay','fcfa par mois','1000']);
-};
-document.getElementById('nav-support').onclick=function(){
- ouvrirFenetre(['service client','support','lia','aide']);
-};
-})();
- </script>
- 
-
- <style>
-html,body{height:100dvh;overflow:hidden}
-/* Services gauche-droite */
-.services6{display:flex!important;overflow-x:auto;scrollbar-width:none}
-.services6::-webkit-scrollbar{display:none}
-.services6 button{flex:0 0 auto}
-/* Milieu : travailleurs gauche, pubs droite fixes */
-.zone-milieu{display:flex;gap:10px;padding:0 10px;
-height:calc(100dvh - 445px);min-height:220px}
-#list{flex:1.9;overflow-y:auto;-webkit-overflow-scrolling:touch;
-display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
-#list::-webkit-scrollbar{display:none}
-.colonne-pub{flex:1;display:flex;flex-direction:column;gap:10px}
-.pub-trav,.pub-louer{flex:1;border:1px solid #d4af37;border-radius:16px;
-overflow:hidden;position:relative;background:#0a1628;color:#fff;text-align:center}
-.pub-trav img,.pub-louer img{width:100%;height:100%;object-fit:cover;opacity:.9}
-.pub-trav .etiquette{position:absolute;top:0;left:0;z-index:2;
-background:#d4af37;color:#111;font-weight:bold;padding:3px 10px;
-border-radius:0 0 12px 0;font-size:13px}
-.pub-trav .nom-pub{position:absolute;left:0;right:0;bottom:0;z-index:2;
-background:linear-gradient(transparent,#000);padding:18px 6px 6px;font-size:13px}
-.pub-louer{display:flex;flex-direction:column;align-items:center;
-justify-content:center;gap:6px;padding:10px}
-.pub-louer b{color:#d4af37}
-.pub-louer button{background:none;border:1px solid #d4af37;color:#d4af37;
-border-radius:20px;padding:5px 14px}
-.pub-zone{display:none!important}
-/* Cartes travailleurs */
-.card{display:flex;flex-wrap:wrap;align-items:center;gap:10px;text-align:left}
-.photo,.photo-emoji{width:78px;height:78px!important;flex:0 0 78px;
-border-radius:14px!important;object-fit:cover}
-.info{flex:1;min-width:110px}
-.boutons-trav{display:flex;gap:6px;width:100%}
-.boutons-trav .btn{flex:1;text-align:center;text-decoration:none;font-size:13px}
-.btn-appeler{background:#d4af37;color:#111}
-/* En ligne + langue */
-.badge-ligne{border:1px solid #d4af37;border-radius:20px;padding:4px 10px;
-font-size:13px;color:#fff;white-space:nowrap}
-.badge-ligne i{display:inline-block;width:8px;height:8px;border-radius:50%;
-background:#2ecc71;margin-right:5px}
-.langue button{background:none;border:1px solid #d4af37;color:#fff;
-padding:3px 8px;border-radius:8px}
-</style>
-<script>
-/* ===== TES PUBS À LOUER : ajoute les photos ici, toi seul ===== */
-var PUBS_A_LOUER=[
- /* "lien-photo-pub1.jpg", "lien-photo-pub2.jpg" */
-];
-(function(){
-var list=document.getElementById('list');
-/* 1. Zone milieu : liste à gauche, pubs à droite */
 var zone=document.createElement('div');zone.className='zone-milieu';
-list.parentNode.insertBefore(zone,list);
-zone.appendChild(list);
+list.parentNode.insertBefore(zone,list);zone.appendChild(list);
 var col=document.createElement('div');col.className='colonne-pub';
-col.innerHTML=
- '<div class="pub-trav"><span class="etiquette">Pub</span>'+
- '<img id="pub-trav-img"><div class="nom-pub" id="pub-trav-nom"></div></div>'+
- '<div class="pub-louer" id="pub-louer"><div style="font-size:30px">📣</div>'+
- '<div>Espace pub<br><b>à louer</b></div><small>Votre publicité ici</small>'+
- '<button>Réservez →</button></div>';
+col.innerHTML='<div class="pub-trav"><span class="etiquette">Pub</span>'+
+'<img id="pub-trav-img"><div class="nom-pub" id="pub-trav-nom"></div></div>'+
+'<div class="pub-louer" id="pub-louer"><div style="font-size:28px">📣</div>'+
+'<div>Espace pub<br><b>à louer</b></div><small>Votre publicité ici</small>'+
+'<button>Réservez →</button></div>';
 zone.appendChild(col);
-/* Forum juste sous la zone, fixe */
-document.querySelectorAll('div,section,a').forEach(function(e){
- if(/TRA-Tech Forum/.test(e.textContent)&&e.children.length<6)
-  zone.parentNode.insertBefore(e,zone.nextSibling);
-});
-/* 2. Pub Travailleur : 3 secondes par travailleur enregistré */
+/* Forum fixe sous la zone */
+var forum=document.createElement('div');forum.className='forum-bar';
+forum.innerHTML='<b>TRA-<span>TECH</span> Forum</b>'+
+'<span class="voir-tout" onclick="ouvrirForum()">Voir tout</span>';
+zone.after(forum);
+/* Pub Travailleur : 3 secondes chacun, automatique */
 var i=0;
 function pubTrav(){
- var l=(typeof travailleurs!=='undefined'?travailleurs:[])
-  .filter(function(t){return t.photo});
+ var l=(typeof travailleurs!=='undefined'?travailleurs:[]).filter(function(t){return t.photo});
  if(!l.length)return;
  var t=l[i%l.length];i++;
  document.getElementById('pub-trav-img').src=t.photo;
  document.getElementById('pub-trav-nom').textContent=t.nom+' • '+t.metier;
 }
 pubTrav();setInterval(pubTrav,3000);
-/* 3. Espace à louer : défile si tu as mis des pubs */
 var j=0;
 if(PUBS_A_LOUER.length)setInterval(function(){
  document.getElementById('pub-louer').innerHTML=
-  '<img src="'+PUBS_A_LOUER[j%PUBS_A_LOUER.length]+'">';j++;
+ '<img src="'+PUBS_A_LOUER[j%PUBS_A_LOUER.length]+'">';j++;
 },3000);
-/* 4. En ligne + FR/EN en haut */
-var haut=document.querySelector('.ligne-logo,header')||document.body.firstElementChild;
-var nb=(typeof travailleurs!=='undefined'?travailleurs:[])
- .filter(function(t){return t.enLigne||t.online}).length;
-var badge=document.createElement('span');
-badge.className='badge-ligne';
-badge.innerHTML='<i></i>'+nb+' en ligne';
-var langue=document.createElement('span');
-langue.className='langue';
-langue.innerHTML='<button onclick="setLang&&setLang(\'fr\')">FR</button> '+
- '<button onclick="setLang&&setLang(\'en\')">EN</button>';
-haut.appendChild(badge);haut.appendChild(langue);
-/* 5. Tous les travailleurs en premier, Tous les quartiers */
-var s6=document.querySelector('.services6');
-if(s6&&!document.getElementById('svc-tous')){
- var b=document.createElement('button');b.id='svc-tous';
- b.innerHTML='<span>👥</span>Tous les travailleurs';
- b.onclick=function(){cat='Tous';onlyFav=false;afficher()};
- s6.insertBefore(b,s6.firstChild);
-}
-document.querySelectorAll('option').forEach(function(o){
- if(/all neighbourhoods/i.test(o.textContent))o.textContent='Tous les quartiers';
-});
-/* 6. WhatsApp / Appeler / Je veux sur chaque travailleur */
+/* Bas */
+var bottom=document.querySelector('.bottom');
+bottom.innerHTML='<span class="actif" onclick="cat=\'Tous\';onlyFav=false;afficher()"><b>⌂</b>Accueil</span>'+
+'<span onclick="document.getElementById(\'search\').focus()"><b>◎</b>Explorer</span>'+
+'<span class="plus" onclick="if(!bloquerSiExpire())document.getElementById(\'modalAdd\').style.display=\'block\'">+</span>'+
+'<span onclick="document.getElementById(\'modalPayer\').style.display=\'block\'"><b>★</b>Payer</span>'+
+'<span onclick="ouvrirServiceClient()"><b>🎧</b>Service client</span>';
+/* Boutons sur chaque travailleur */
 function boutons(){
  document.querySelectorAll('#list .card').forEach(function(card){
   if(card.querySelector('.boutons-trav'))return;
-  var nom=((card.querySelector('h3')||{}).textContent||'').trim();
+  var nom=((card.querySelector('h3')||{}).textContent||'').replace('🤍','').replace('❤️','').trim();
   var t=(typeof travailleurs!=='undefined'?travailleurs:[])
    .filter(function(x){return x.nom===nom})[0]||{};
   var tel=(t.tel||t.telephone||t.whatsapp||'').replace(/[^0-9]/g,'');
@@ -1398,8 +1118,32 @@ function boutons(){
 }
 boutons();
 new MutationObserver(boutons).observe(list,{childList:true});
+/* Photos compressées en JPEG léger */
+document.addEventListener('change',function(e){
+ var input=e.target;
+ if(input.type!=='file'||!input.files[0]||input.dataset.compresse)return;
+ if(!input.files[0].type.startsWith('image/'))return;
+ var im=new Image();
+ im.onload=function(){
+  var r=Math.min(1,700/Math.max(im.width,im.height));
+  var c=document.createElement('canvas');
+  c.width=im.width*r;c.height=im.height*r;
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  c.toBlob(function(blob){
+   var dt=new DataTransfer();
+   dt.items.add(new File([blob],'photo.jpg',{type:'image/jpeg'}));
+   input.files=dt.files;input.dataset.compresse='1';
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   delete input.dataset.compresse;
+  },'image/jpeg',.72);
+ };
+ im.src=URL.createObjectURL(input.files[0]);
+},true);
+if(typeof afficher==='function')afficher();
 })();
-</script>
+</script> 
+
+
  </body>
 </html>
 
